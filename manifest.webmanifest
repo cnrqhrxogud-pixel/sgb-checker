@@ -1,0 +1,16 @@
+{
+  "name": "생기부 점검기 · 정화여자고등학교",
+  "short_name": "생기부 점검기",
+  "description": "우리 학교 금지어와 2026 학교생활기록부 기재요령으로 반 전체 생활기록부 문안을 한 번에 점검합니다.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14306e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
