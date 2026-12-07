@@ -83,6 +83,9 @@ input[type=range]{width:100%;accent-color:var(--blue)}
 .hint{font-size:13.5px;color:var(--mute);margin-top:4px}
 .sample{display:none;margin-top:16px;padding:12px 16px;border-radius:12px;background:var(--amberbg);color:var(--ink);font-size:15px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .sample.on{display:flex}
+.store{display:none;margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--soft);border:1px solid var(--line);font-size:15px;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.store.on{display:flex}
+.btn.danger{border-color:var(--red);color:var(--red)}.btn.danger.armed{background:var(--red);color:#fff}
 </style>
 <section class="sec" id="input"><div class="wrap">
   <div class="sech"><span class="num">1</span><h2>기록 올리기</h2></div>
@@ -111,6 +114,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
         <div class="row" style="margin-top:10px"><select id="oneArea" aria-label="영역"><option>과목 세특</option><option>자율·자치</option><option>동아리</option><option>진로</option><option>행동특성</option><option>봉사 실적</option><option>독서(과목)</option></select><button class="btn pri" id="oneGo">점검하기</button></div>
       </div>
       <div class="sample" id="sampleNote"><span>지금 보이는 학생 4명은 <b>가상 예시</b>입니다. 일부러 잘못된 표현을 넣어 두었습니다.</span><button class="btn sm" id="clearAll">예시 지우기</button></div>
+      <div class="store" id="storeBar"><span id="storeTxt"></span><button class="btn sm danger" id="wipeBtn">이 브라우저에서 기록 지우기</button></div>
     </div>
     <div class="side">
       <div class="card">
@@ -277,7 +281,7 @@ textarea.edit:focus{border-color:var(--blue)}
     <div class="rg" id="ruleList"></div>
   </details>
 </div></section>
-<footer class="ft"><div class="wrap"><p>정화여자고등학교 학교생활기록부 업무 담당 제작 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
+<footer class="ft"><div class="wrap"><p>정화여자고등학교 학교생활기록부 업무 담당 제작 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
 <style>.ft{padding:24px 0 40px;font-size:13.5px;color:var(--mute)}.ft p{margin:4px 0}</style>
 <div class="toast" id="toast" role="status"></div>
 
@@ -428,7 +432,7 @@ function loadSample(){
   S.areas=CARD_AREAS;S.src='sample';S.ign={};S.done={};
   S.students=SAMPLE.map((s,i)=>({id:'s'+i,no:s.no,name:s.name,hope:s.hope,recs:Object.fromEntries(Object.entries(s.recs).map(([k,v])=>[k,{text:v,orig:v}])),vol:s.vol.map(v=>({...v,orig:v.text}))}));
 }
-function save(){LS.set('sgbc-work',{students:S.students,areas:S.areas.map(a=>({k:a.k,name:a.name,max:a.max,vol:!!a.vol})),src:S.src,ign:S.ign,done:S.done})}
+function save(){LS.set('sgbc-work',{savedAt:Date.now(),students:S.students,areas:S.areas.map(a=>({k:a.k,name:a.name,max:a.max,vol:!!a.vol})),src:S.src,ign:S.ign,done:S.done})}
 function restore(){const d=LS.get('sgbc-work',null);if(d&&d.students&&d.students.length){Object.assign(S,{students:d.students,areas:d.areas,src:d.src,ign:d.ign||{},done:d.done||{}});return true}return false}
 
 /* ---------- 불러오기 ---------- */
@@ -533,6 +537,9 @@ function cellMatch(info,f,a,key){
 }
 function renderAll(){
   $('#sampleNote').classList.toggle('on',S.src==='sample');
+  {const real=S.students.length&&S.src!=='sample';$('#storeBar').classList.toggle('on',!!real);
+   if(real){const d=LS.get('sgbc-work',null);const t=d&&d.savedAt?new Date(d.savedAt):null;
+    $('#storeTxt').textContent=`학생 ${S.students.length}명의 기록이 이 브라우저에 저장되어 있습니다${t?` (마지막 저장 ${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')})`:''}. 점검을 마치면 지워 주세요.`}}
   $('#simV').textContent=S.sim+'%';
   let nb=0,nw=0,over=0,empty=0,todo=0,total=0;const tb=[];
   const head=`<thead><tr><th>번호</th><th>성명</th>${S.areas.map(a=>`<th>${esc(a.name)}<small>${a.vol?'실적별 ':''}${a.max.toLocaleString()}Byte</small></th>`).join('')}</tr></thead>`;
@@ -706,7 +713,14 @@ $('#sim').addEventListener('input',e=>{S.sim=+e.target.value;renderAll()});
 $('#fill').addEventListener('change',e=>{S.fill=e.target.checked;renderAll();if(S.sel)renderEditor()});
 $('#myBan').value=myBan.join(', ');
 $('#myBanGo').addEventListener('click',()=>{myBan=$('#myBan').value.split(',').map(s=>s.trim()).filter(Boolean);LS.set('sgbc-ban',myBan);renderAll();if(S.sel)renderEditor();toast(myBan.length?`금지어 ${myBan.length}개를 적용했습니다.`:'추가 금지어를 비웠습니다.')});
-$('#clearAll').addEventListener('click',()=>{LS.del('sgbc-work');Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();toast('예시를 지웠습니다. 파일을 올려 주세요.')});
+$('#clearAll').addEventListener('click',()=>{LS.del('sgbc-work');LS.del('sgbc-orig');ORIG=null;Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();toast('예시를 지웠습니다. 파일을 올려 주세요.')});
+let armT;
+$('#wipeBtn').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='한 번 더 누르면 모두 지워집니다';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='이 브라우저에서 기록 지우기'},4000);return}
+  clearTimeout(armT);b.classList.remove('armed');b.textContent='이 브라우저에서 기록 지우기';
+  LS.del('sgbc-work');LS.del('sgbc-orig');ORIG=null;$('#pasteBox').value='';$('#oneBox').value='';
+  Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();
+  toast('학생 기록과 올린 파일을 이 브라우저에서 모두 지웠습니다.')});
 $('#allowList').addEventListener('click',e=>{const b=e.target.closest('[data-unallow]');if(!b)return;ALLOW.splice(+b.dataset.unallow,1);LS.set('sgbc-allow',ALLOW);renderAll();if(S.sel)renderEditor();toast('다시 점검합니다.')});
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('.f');if(!b)return;S.filter=S.filter===b.dataset.f?'all':b.dataset.f;renderAll()});
 $('#mx').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)select(c.dataset.id,c.dataset.k)});
