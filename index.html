@@ -10,7 +10,7 @@
 <meta property="og:description" content="반 전체 생활기록부 문안을 금지어·기재요령 기준으로 한 번에 점검">
 <link rel="icon" href="emblem.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="version" content="9">
+<meta name="version" content="10">
 <meta name="theme-color" content="#14306e">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -68,7 +68,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <ol class="steps" aria-label="작업 순서">
     <li id="st1"><b>1</b>기록 올리기</li><li id="st2"><b>2</b>점검표 보기</li><li id="st3"><b>3</b>칸 눌러 고치기</li><li id="st4"><b>4</b>결과 내보내기</li>
   </ol>
-  <div class="hdrow"><span class="lock"><i></i>기록은 이 브라우저 안에서만 점검되고 어디로도 전송되지 않습니다</span><span class="ver" title="처음 만든 뒤 8번 수정">버전 9 · 2026.12.17.</span><button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>앱으로 설치</button></div>
+  <div class="hdrow"><span class="lock"><i></i>기록은 이 브라우저 안에서만 점검되고 어디로도 전송되지 않습니다</span><span class="ver" title="처음 만든 뒤 9번 수정">버전 10 · 2026.12.17.</span><button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>앱으로 설치</button></div>
 </div></header>
 
 <style>
@@ -87,6 +87,12 @@ select,input[type=text]{min-height:44px;border:1.5px solid var(--line);border-ra
 .dlrow{display:grid;gap:8px;margin-top:12px}
 .dlrow .btn{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;min-height:60px;padding:8px 14px}
 .ntb{display:flex;flex-wrap:wrap;gap:6px}
+.ntf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.ntf label{grid-column:span 2;display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.ntf label small{font-weight:500}
+.ntf .w2{grid-column:span 3}.ntf .w2:last-child{grid-column:span 6}
+@media(min-width:720px){.ntf{grid-template-columns:repeat(10,minmax(0,1fr))}.ntf .w2{grid-column:span 3}.ntf .w2:nth-of-type(6){grid-column:span 4}.ntf .w2:last-child{grid-column:span 3}}
+.ntf input[type=text]{min-height:40px;padding:0 10px;width:100%;min-width:0}
 .dlrow .btn span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .set label{font-weight:700;display:block;margin:12px 0 4px;font-size:15px}
 .set .chk{display:flex;gap:8px;align-items:center}
@@ -136,9 +142,19 @@ input[type=range]{width:100%;accent-color:var(--blue)}
           <button class="btn" id="tplCard">개인카드 양식 (21명)<span>누가기록 메모와 최종 문안, Byte 자동 계산</span></button>
           <button class="btn" id="tplSimple">간단 양식<span>번호·성명·영역·내용 네 칸. 과목 세특도 이 양식으로</span></button>
         </div>
-        <div class="nt"><p class="lbl" style="margin:14px 0 6px">나이스 업로드 양식 (빈 양식)</p>
+        <div class="nt"><p class="lbl" style="margin:14px 0 6px">나이스 업로드 양식 (공통 항목을 채운 양식)</p>
+          <div class="ntf" id="ntplForm">
+            <label>학년도<input type="text" inputmode="numeric" data-nt="yr"></label>
+            <label>학기<input type="text" inputmode="numeric" data-nt="sem"></label>
+            <label>학년<input type="text" inputmode="numeric" data-nt="gr"></label>
+            <label>반<input type="text" inputmode="numeric" data-nt="cls" placeholder="담임 반"></label>
+            <label>학생 수<input type="text" inputmode="numeric" data-nt="n"></label>
+            <label class="w2"><span>과목 <small>· 세특</small></span><input type="text" data-nt="subj" placeholder="예: 공통국어2"></label>
+            <label class="w2"><span>과목코드 <small>· 세특</small></span><input type="text" inputmode="numeric" data-nt="code" placeholder="나이스 코드"></label>
+            <label class="w2"><span>부서명 <small>· 동아리</small></span><input type="text" data-nt="club" placeholder="동아리 이름"></label>
+          </div>
           <div class="ntb" id="ntplBox"><button class="btn sm" data-ntpl="auto">자율·자치</button><button class="btn sm" data-ntpl="club">동아리</button><button class="btn sm" data-ntpl="career">진로</button><button class="btn sm" data-ntpl="beh">행동특성</button><button class="btn sm" data-ntpl="se">과목 세특</button><button class="btn sm pri" data-ntpl="all">5종 모두(zip)</button></div>
-          <p class="hint">나이스와 같은 머리글·칸 모양의 빈 양식입니다. 학년도·반·번호·학생개인번호·성명은 나이스 명단에서 옮겨 적고, 영역 구분 칸은 '자율·자치활동_특기사항', '동아리활동_특기사항', '진로활동_특기사항', '행동특성및종합의견'처럼 나이스와 같게 적습니다. 나이스에서 내려받은 양식에는 학생 명단이 이미 들어 있어 그 파일을 쓰는 것이 가장 편합니다.</p></div>
+          <p class="hint">영역 구분·학년도·학년·반이 학생 수만큼 미리 적힙니다. 세특은 학기·과목·과목코드·학적변동('재학')까지, 동아리는 부서명까지 적히고, 동아리의 학년·반은 학생마다 달라 비워 둡니다. 번호·학생개인번호·성명과 기록만 채우고, 남는 줄은 지운 뒤 올리세요.</p></div>
         <p class="hint" id="tplAlt">단추가 안 되면 <a href="card-template.xlsx" download="생활기록부_개인카드_양식.xlsx">개인카드 양식 바로 받기</a>를 누르세요.</p>
       </div>
       <div class="card set">
@@ -303,7 +319,7 @@ textarea.edit:focus{border-color:var(--blue)}
     <div class="rg" id="ruleList"></div>
   </details>
 </div></section>
-<footer class="ft"><div class="wrap"><details class="vlog"><summary>버전 9 (2026.12.17.) · 처음 만든 뒤 8번 수정 · 수정 내역 보기</summary><ol reversed><li><b>버전 9</b> <span class="vd">2026.12.17.</span> 나이스 빈 양식 받기, 버전 표시</li><li><b>버전 8</b> <span class="vd">2026.12.17.</span> 나이스 업로드 양식 읽기·수정본 받기, 변경 전후 기록, 대체어 추천</li><li><b>버전 7</b> <span class="vd">2026.12.08.</span> 만든이 표기</li><li><b>버전 6</b> <span class="vd">2026.12.07.</span> 앱으로 설치, 인터넷 없이 사용</li><li><b>버전 5</b> <span class="vd">2026.12.07.</span> 기록 지우기 단추</li><li><b>버전 4</b> <span class="vd">2026.12.07.</span> 웹사이트로 게시</li><li><b>버전 3</b> <span class="vd">2026.12.06.</span> 고친 개인카드 받기, 실제 초안으로 규칙 조정, 반 전체 예외, 학교 마크</li><li><b>버전 2</b> <span class="vd">2026.12.06.</span> 화면 다시 설계, 엑셀 양식 받기, 평가어 추천, 걸러 보기·검토 완료</li><li><b>버전 1</b> <span class="vd">2026.12.06.</span> 처음 만듦: 학교 금지어·기재요령 점검, 개인카드 읽기, 비슷한 기록 찾기</li></ol></details><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
+<footer class="ft"><div class="wrap"><details class="vlog"><summary>버전 10 (2026.12.17.) · 처음 만든 뒤 9번 수정 · 수정 내역 보기</summary><ol reversed><li><b>버전 10</b> <span class="vd">2026.12.17.</span> 나이스 양식에 영역 구분·학년도 등 공통 항목 미리 채우기</li><li><b>버전 9</b> <span class="vd">2026.12.17.</span> 나이스 빈 양식 받기, 버전 표시</li><li><b>버전 8</b> <span class="vd">2026.12.17.</span> 나이스 업로드 양식 읽기·수정본 받기, 변경 전후 기록, 대체어 추천</li><li><b>버전 7</b> <span class="vd">2026.12.08.</span> 만든이 표기</li><li><b>버전 6</b> <span class="vd">2026.12.07.</span> 앱으로 설치, 인터넷 없이 사용</li><li><b>버전 5</b> <span class="vd">2026.12.07.</span> 기록 지우기 단추</li><li><b>버전 4</b> <span class="vd">2026.12.07.</span> 웹사이트로 게시</li><li><b>버전 3</b> <span class="vd">2026.12.06.</span> 고친 개인카드 받기, 실제 초안으로 규칙 조정, 반 전체 예외, 학교 마크</li><li><b>버전 2</b> <span class="vd">2026.12.06.</span> 화면 다시 설계, 엑셀 양식 받기, 평가어 추천, 걸러 보기·검토 완료</li><li><b>버전 1</b> <span class="vd">2026.12.06.</span> 처음 만듦: 학교 금지어·기재요령 점검, 개인카드 읽기, 비슷한 기록 찾기</li></ol></details><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
 <style>.ft{padding:24px 0 40px;font-size:13.5px;color:var(--mute)}.ft p{margin:4px 0}.vlog{margin-bottom:8px}.vlog summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:36px;display:flex;align-items:center}.vlog ol{margin:4px 0 8px;padding-left:18px;list-style:none}.vlog li{margin:3px 0}.vlog .vd{color:var(--mute);font-variant-numeric:tabular-nums;margin:0 4px}
 .ft .maker{color:var(--ink);font-weight:700}</style>
 <style>
@@ -1111,15 +1127,44 @@ $('#instBtn').addEventListener('click',async()=>{
   toast('주소창 오른쪽의 설치 아이콘이나 브라우저 메뉴의 "앱 설치"를 눌러 주세요.');
 });
 
-/* ---------- 나이스 빈 양식 받기 ---------- */
-const NEIS_TPL={auto:['자율·자치활동','neis-auto.xlsx'],club:['동아리활동','neis-club.xlsx'],career:['진로활동','neis-career.xlsx'],beh:['행동특성및종합의견','neis-beh.xlsx'],se:['과목세특','neis-se.xlsx']};
+/* ---------- 나이스 업로드 양식 받기 (공통 항목 채움) ---------- */
+const NEIS_TPL={auto:['자율·자치활동','neis-auto.xlsx','자율·자치활동_특기사항'],club:['동아리활동','neis-club.xlsx','동아리활동_특기사항'],career:['진로활동','neis-career.xlsx','진로활동_특기사항'],beh:['행동특성및종합의견','neis-beh.xlsx','행동특성및종합의견'],se:['과목세특','neis-se.xlsx','']};
 const NEIS_BLOB={auto:"759b280f6097215347c51d99556d64d3",club:"c3d7119a0386d43d0d55dc9b2c7fe5a1",career:"0723acba9482a025e508333276f5a7e0",beh:"af1dc5435b5500986ec417b4140620d7",se:"aeab0fdc5bc6b00b2f8087d716750b22"};
 const ntplUrl=k=>/claude/.test(location.hostname)?'/_blob/'+NEIS_BLOB[k]:'neis/'+NEIS_TPL[k][1];
-async function ntplFetch(k){const r=await fetch(ntplUrl(k));if(!r.ok)throw new Error('tpl');return r.blob()}
+const NT_KEY='sgbc-ntpl';
+function ntDefaults(){const d=new Date(),m=d.getMonth()+1;return {yr:String(m<=2?d.getFullYear()-1:d.getFullYear()),sem:(m>=3&&m<=8)?'1':'2',gr:'1',cls:'',n:'30',subj:'',code:'',club:''}}
+function ntGet(){let v={};try{v=JSON.parse(localStorage.getItem(NT_KEY)||'{}')}catch(e){}return Object.assign(ntDefaults(),v)}
+function ntInit(){const v=ntGet();document.querySelectorAll('#ntplForm [data-nt]').forEach(el=>{el.value=v[el.dataset.nt]||''});
+  $('#ntplForm').addEventListener('input',()=>{const o={};document.querySelectorAll('#ntplForm [data-nt]').forEach(el=>o[el.dataset.nt]=el.value.trim());try{localStorage.setItem(NT_KEY,JSON.stringify(o))}catch(e){}})}
+ntInit();
+const ntNorm=h=>String(h||'').replace(/\s+/g,'');
+async function ntplBuild(k){
+  const r=await fetch(ntplUrl(k));if(!r.ok)throw new Error('tpl');
+  const zip=await JSZip.loadAsync(await r.arrayBuffer(),{createFolders:false});
+  const path='xl/worksheets/sheet1.xml';let xml=await zip.file(path).async('string');
+  const o=ntGet();document.querySelectorAll('#ntplForm [data-nt]').forEach(el=>o[el.dataset.nt]=el.value.trim());
+  let n=parseInt(o.n,10);if(!(n>=1))n=30;n=Math.min(n,200);
+  const m1=xml.match(/<row r="1"[^>]*>[\s\S]*?<\/row>/),m2=xml.match(/<row r="2"[^>]*>[\s\S]*?<\/row>/);
+  const head={};m1[0].replace(/<c r="([A-Z]+)1"[^>]*>(?:<is><t[^>]*>([\s\S]*?)<\/t><\/is>)?/g,(x,c,t)=>{if(t)head[ntNorm(t.replace(/&#xd;|&#xa;|&#13;|&#10;/g,''))]=c});
+  const fill={};const put=(h,v)=>{if(head[h]&&v)fill[head[h]]=v};
+  put('영역구분',NEIS_TPL[k][2]);put('학년도',o.yr);
+  if(k==='se'){put('학기',o.sem);put('학년',o.gr);put('과목',o.subj);put('과목코드',o.code);put('학적변동구분','재학')}
+  else if(k==='club'){put('동아리활동부서명',o.club)}
+  else{put('학년',o.gr);put('반',o.cls)}
+  const proto=[...m2[0].matchAll(/<c r="([A-Z]+)2"((?:\s+[a-zA-Z:]+="[^"]*")*)\s*(?:\/>|>[\s\S]*?<\/c>)/g)].map(x=>({col:x[1],attr:x[2].replace(/\s+r="[^"]*"/,'').replace(/\s+t="[^"]*"/,'')}));
+  let rows='';for(let i=2;i<=n+1;i++){rows+='\n<row r="'+i+'">\n'+proto.map(c=>fill[c.col]?'<c r="'+c.col+i+'"'+c.attr+' t="inlineStr"><is><t>'+xmlEsc(fill[c.col])+'</t></is></c>':'<c r="'+c.col+i+'"'+c.attr+'></c>').join('')+'</row>'}
+  const sd=xml.indexOf('<sheetData>'),se=xml.indexOf('</sheetData>');
+  xml=xml.slice(0,sd)+'<sheetData>\n'+m1[0]+rows+'\n'+xml.slice(se);
+  const mc=[...xml.matchAll(/<mergeCell ref="([A-Z]+)1:([A-Z]+)1"\/>/g)];
+  if(mc.length){let refs='';for(let i=1;i<=n+1;i++)mc.forEach(x=>refs+='<mergeCell ref="'+x[1]+i+':'+x[2]+i+'"/>');xml=xml.replace(/<mergeCells count="\d+">[\s\S]*?<\/mergeCells>/,'<mergeCells count="'+(mc.length*(n+1))+'">'+refs+'</mergeCells>')}
+  zip.file(path,xml,{createFolders:false});
+  return zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
+}
 $('#ntplBox').addEventListener('click',async e=>{const b=e.target.closest('[data-ntpl]');if(!b)return;const k=b.dataset.ntpl;
-  try{if(k==='all'){if(!window.JSZip){toast('잠시 후 다시 눌러 주세요.');return}const z=new JSZip();for(const kk of Object.keys(NEIS_TPL))z.file(`나이스_업로드양식_${NEIS_TPL[kk][0]}.xlsx`,await ntplFetch(kk));await saveFile('나이스_업로드양식_5종.zip',await z.generateAsync({type:'blob'}))}
-    else await saveFile(`나이스_업로드양식_${NEIS_TPL[k][0]}.xlsx`,await ntplFetch(k))}
-  catch(err){toast('양식을 불러오지 못했습니다. 잠시 후 다시 해 주세요.')}});
+  if(!window.JSZip){toast('잠시 후 다시 눌러 주세요.');return}
+  try{if(k==='all'){const z=new JSZip();for(const kk of Object.keys(NEIS_TPL))z.file(`나이스_업로드양식_${NEIS_TPL[kk][0]}.xlsx`,await ntplBuild(kk));await saveFile('나이스_업로드양식_5종.zip',await z.generateAsync({type:'blob'}))}
+    else await saveFile(`나이스_업로드양식_${NEIS_TPL[k][0]}.xlsx`,await ntplBuild(k))}
+  catch(err){console.error(err);toast('양식을 만들지 못했습니다. 잠시 후 다시 해 주세요.')}});
 /* ---------- 나이스·변경 기록 이벤트 ---------- */
 $('#neisPanel').addEventListener('click',e=>{const b=e.target.closest('[data-neis]');if(b){neisDownload([b.dataset.neis]);return}if(e.target.closest('#neisAll'))neisDownload(S.neis.map(f=>f.id))});
 $('#histList').addEventListener('click',e=>{const L=changedList();
