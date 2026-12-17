@@ -10,6 +10,7 @@
 <meta property="og:description" content="반 전체 생활기록부 문안을 금지어·기재요령 기준으로 한 번에 점검">
 <link rel="icon" href="emblem.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="version" content="9">
 <meta name="theme-color" content="#14306e">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -57,6 +58,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 .lock{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:#d6e0f5;background:rgb(255 255 255/.08);padding:6px 12px;border-radius:999px}
 .lock i{width:8px;height:8px;border-radius:50%;background:#4fd394}
 .hdrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.hdrow .lock{margin-top:0}
+.ver{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid rgb(255 255 255/.35);color:#fff;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .inst{min-height:36px;border:0;border-radius:999px;background:#fff;color:#14306e;font-weight:800;font-size:14.5px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
 .inst[hidden]{display:none}
 </style>
@@ -66,7 +68,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
   <ol class="steps" aria-label="작업 순서">
     <li id="st1"><b>1</b>기록 올리기</li><li id="st2"><b>2</b>점검표 보기</li><li id="st3"><b>3</b>칸 눌러 고치기</li><li id="st4"><b>4</b>결과 내보내기</li>
   </ol>
-  <div class="hdrow"><span class="lock"><i></i>기록은 이 브라우저 안에서만 점검되고 어디로도 전송되지 않습니다</span><button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>앱으로 설치</button></div>
+  <div class="hdrow"><span class="lock"><i></i>기록은 이 브라우저 안에서만 점검되고 어디로도 전송되지 않습니다</span><span class="ver" title="처음 만든 뒤 8번 수정">버전 9 · 2026.12.17.</span><button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>앱으로 설치</button></div>
 </div></header>
 
 <style>
@@ -84,6 +86,7 @@ select,input[type=text]{min-height:44px;border:1.5px solid var(--line);border-ra
 .side{display:grid;gap:16px;align-content:start}
 .dlrow{display:grid;gap:8px;margin-top:12px}
 .dlrow .btn{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;min-height:60px;padding:8px 14px}
+.ntb{display:flex;flex-wrap:wrap;gap:6px}
 .dlrow .btn span{display:block;font-weight:400;font-size:13px;color:var(--mute)}
 .set label{font-weight:700;display:block;margin:12px 0 4px;font-size:15px}
 .set .chk{display:flex;gap:8px;align-items:center}
@@ -133,6 +136,9 @@ input[type=range]{width:100%;accent-color:var(--blue)}
           <button class="btn" id="tplCard">개인카드 양식 (21명)<span>누가기록 메모와 최종 문안, Byte 자동 계산</span></button>
           <button class="btn" id="tplSimple">간단 양식<span>번호·성명·영역·내용 네 칸. 과목 세특도 이 양식으로</span></button>
         </div>
+        <div class="nt"><p class="lbl" style="margin:14px 0 6px">나이스 업로드 양식 (빈 양식)</p>
+          <div class="ntb" id="ntplBox"><button class="btn sm" data-ntpl="auto">자율·자치</button><button class="btn sm" data-ntpl="club">동아리</button><button class="btn sm" data-ntpl="career">진로</button><button class="btn sm" data-ntpl="beh">행동특성</button><button class="btn sm" data-ntpl="se">과목 세특</button><button class="btn sm pri" data-ntpl="all">5종 모두(zip)</button></div>
+          <p class="hint">나이스와 같은 머리글·칸 모양의 빈 양식입니다. 학년도·반·번호·학생개인번호·성명은 나이스 명단에서 옮겨 적고, 영역 구분 칸은 '자율·자치활동_특기사항', '동아리활동_특기사항', '진로활동_특기사항', '행동특성및종합의견'처럼 나이스와 같게 적습니다. 나이스에서 내려받은 양식에는 학생 명단이 이미 들어 있어 그 파일을 쓰는 것이 가장 편합니다.</p></div>
         <p class="hint" id="tplAlt">단추가 안 되면 <a href="card-template.xlsx" download="생활기록부_개인카드_양식.xlsx">개인카드 양식 바로 받기</a>를 누르세요.</p>
       </div>
       <div class="card set">
@@ -297,8 +303,9 @@ textarea.edit:focus{border-color:var(--blue)}
     <div class="rg" id="ruleList"></div>
   </details>
 </div></section>
-<footer class="ft"><div class="wrap"><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
-<style>.ft{padding:24px 0 40px;font-size:13.5px;color:var(--mute)}.ft p{margin:4px 0}.ft .maker{color:var(--ink);font-weight:700}</style>
+<footer class="ft"><div class="wrap"><details class="vlog"><summary>버전 9 (2026.12.17.) · 처음 만든 뒤 8번 수정 · 수정 내역 보기</summary><ol reversed><li><b>버전 9</b> <span class="vd">2026.12.17.</span> 나이스 빈 양식 받기, 버전 표시</li><li><b>버전 8</b> <span class="vd">2026.12.17.</span> 나이스 업로드 양식 읽기·수정본 받기, 변경 전후 기록, 대체어 추천</li><li><b>버전 7</b> <span class="vd">2026.12.08.</span> 만든이 표기</li><li><b>버전 6</b> <span class="vd">2026.12.07.</span> 앱으로 설치, 인터넷 없이 사용</li><li><b>버전 5</b> <span class="vd">2026.12.07.</span> 기록 지우기 단추</li><li><b>버전 4</b> <span class="vd">2026.12.07.</span> 웹사이트로 게시</li><li><b>버전 3</b> <span class="vd">2026.12.06.</span> 고친 개인카드 받기, 실제 초안으로 규칙 조정, 반 전체 예외, 학교 마크</li><li><b>버전 2</b> <span class="vd">2026.12.06.</span> 화면 다시 설계, 엑셀 양식 받기, 평가어 추천, 걸러 보기·검토 완료</li><li><b>버전 1</b> <span class="vd">2026.12.06.</span> 처음 만듦: 학교 금지어·기재요령 점검, 개인카드 읽기, 비슷한 기록 찾기</li></ol></details><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
+<style>.ft{padding:24px 0 40px;font-size:13.5px;color:var(--mute)}.ft p{margin:4px 0}.vlog{margin-bottom:8px}.vlog summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:36px;display:flex;align-items:center}.vlog ol{margin:4px 0 8px;padding-left:18px;list-style:none}.vlog li{margin:3px 0}.vlog .vd{color:var(--mute);font-variant-numeric:tabular-nums;margin:0 4px}
+.ft .maker{color:var(--ink);font-weight:700}</style>
 <style>
 .neis{margin-top:18px;background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:16px 18px}
 .neis .nh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
@@ -775,7 +782,7 @@ function neisSpec(cells){
   let text=col(/세부능력 ?및 ?특기사항/);
   if(text)return {kind:'se',pid,name,text,subj:col(/^과목$/),banbun:col(/반\/번호/)};
   text=col(/행동특성 ?및 ?종합의견/)||col(/^특기사항$/);if(!text)return null;
-  return {kind:'cr',pid,name,text,ban:col(/^반$/),bun:col(/^번호$/),hope:col(/희망분야/),areaCol:col(/영역 ?구분/),head:hdr[text]};
+  return {kind:'cr',pid,name,text,ban:col(/^반$/),bun:col(/^번호$/),hope:col(/희망분야/),club:col(/부서명/),areaCol:col(/영역 ?구분/),head:hdr[text]};
 }
 async function readNeisFile(f,buf){
   if(!window.JSZip)return null;
@@ -790,7 +797,7 @@ async function readNeisFile(f,buf){
     let label;
     if(sp.kind==='se')label=((x.cells[sp.subj+r]||'과목').trim()||'과목')+' 세특';
     else label=(sp.areaCol&&x.cells[sp.areaCol+r])||sp.head||f.name;
-    if(sp.kind==='cr'&&!/자율|자치|동아리|진로|행동|종합의견/.test(label))label=f.name;
+    if(sp.kind==='cr'&&!/자율|자치|동아리|진로|행동|종합의견/.test(label))label=sp.hope?'진로':sp.club?'동아리':/행동|종합의견/.test(sp.head||'')?'행동특성':/자율|자치|동아리|진로|행동|종합의견/.test(f.name)?f.name:'자율·자치';
     rows.push({r,pid:pid||name,name,no,label,text:(x.cells[sp.text+r]||'').trim(),hope:sp.hope?(x.cells[sp.hope+r]||'').trim():''});
   }
   if(!rows.length)return null;
@@ -1104,6 +1111,15 @@ $('#instBtn').addEventListener('click',async()=>{
   toast('주소창 오른쪽의 설치 아이콘이나 브라우저 메뉴의 "앱 설치"를 눌러 주세요.');
 });
 
+/* ---------- 나이스 빈 양식 받기 ---------- */
+const NEIS_TPL={auto:['자율·자치활동','neis-auto.xlsx'],club:['동아리활동','neis-club.xlsx'],career:['진로활동','neis-career.xlsx'],beh:['행동특성및종합의견','neis-beh.xlsx'],se:['과목세특','neis-se.xlsx']};
+const NEIS_BLOB={auto:"759b280f6097215347c51d99556d64d3",club:"c3d7119a0386d43d0d55dc9b2c7fe5a1",career:"0723acba9482a025e508333276f5a7e0",beh:"af1dc5435b5500986ec417b4140620d7",se:"aeab0fdc5bc6b00b2f8087d716750b22"};
+const ntplUrl=k=>/claude/.test(location.hostname)?'/_blob/'+NEIS_BLOB[k]:'neis/'+NEIS_TPL[k][1];
+async function ntplFetch(k){const r=await fetch(ntplUrl(k));if(!r.ok)throw new Error('tpl');return r.blob()}
+$('#ntplBox').addEventListener('click',async e=>{const b=e.target.closest('[data-ntpl]');if(!b)return;const k=b.dataset.ntpl;
+  try{if(k==='all'){if(!window.JSZip){toast('잠시 후 다시 눌러 주세요.');return}const z=new JSZip();for(const kk of Object.keys(NEIS_TPL))z.file(`나이스_업로드양식_${NEIS_TPL[kk][0]}.xlsx`,await ntplFetch(kk));await saveFile('나이스_업로드양식_5종.zip',await z.generateAsync({type:'blob'}))}
+    else await saveFile(`나이스_업로드양식_${NEIS_TPL[k][0]}.xlsx`,await ntplFetch(k))}
+  catch(err){toast('양식을 불러오지 못했습니다. 잠시 후 다시 해 주세요.')}});
 /* ---------- 나이스·변경 기록 이벤트 ---------- */
 $('#neisPanel').addEventListener('click',e=>{const b=e.target.closest('[data-neis]');if(b){neisDownload([b.dataset.neis]);return}if(e.target.closest('#neisAll'))neisDownload(S.neis.map(f=>f.id))});
 $('#histList').addEventListener('click',e=>{const L=changedList();
