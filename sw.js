@@ -1,5 +1,5 @@
 // 생기부 점검기 오프라인 지원. 화면 파일과 라이브러리만 저장하며, 학생 기록은 여기에 담기지 않습니다.
-const CACHE = 'sgbc-v8';
+const CACHE = 'sgbc-v9';
 const CORE = [
   './', './index.html', './emblem.png', './card-template.xlsx', './manifest.webmanifest',
   './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'
