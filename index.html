@@ -10,7 +10,7 @@
 <meta property="og:description" content="반 전체 생활기록부 문안을 금지어·기재요령 기준으로 한 번에 점검">
 <link rel="icon" href="emblem.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="version" content="12">
+<meta name="version" content="13">
 <meta name="theme-color" content="#14306e">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,19 +58,23 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:640px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lock{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:#d6e0f5;background:rgb(255 255 255/.08);padding:6px 12px;border-radius:999px}
 .lock i{width:8px;height:8px;border-radius:50%;background:#4fd394}
+.modesw{display:inline-flex;gap:2px;background:rgb(255 255 255/.14);border-radius:999px;padding:3px}
+.modesw button{min-height:32px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:800;font-size:14.5px;padding:0 14px}
+.modesw button[aria-pressed=true]{background:#fff;color:var(--navy)}
 .hdrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}.hdrow .lock{margin-top:0}
 .ver{display:inline-flex;align-items:center;min-height:30px;padding:0 12px;border-radius:999px;border:1px solid rgb(255 255 255/.35);color:#fff;font-size:13.5px;font-weight:700;font-variant-numeric:tabular-nums}
 .inst{min-height:36px;border:0;border-radius:999px;background:#fff;color:#14306e;font-weight:800;font-size:14.5px;padding:0 16px;display:inline-flex;align-items:center;gap:6px}
 .inst[hidden]{display:none}
+body[data-mode=hr] .only-sub,body[data-mode=sub] .only-hr{display:none!important}
 .btn[hidden]{display:none}.btn:disabled{opacity:.45;cursor:not-allowed}
 </style>
 <header class="hd"><div class="wrap">
   <div class="brand"><span class="logo"><img src="emblem.png" alt="정화여자고등학교 학교 마크" width="64" height="64"></span><h1>생기부 점검기</h1><span class="school">정화여자고등학교</span></div>
-  <p>우리 학교 금지어와 2026 학교생활기록부 기재요령으로 반 전체 기록을 한 번에 점검합니다.</p>
+  <p>우리 학교 금지어와 2026 학교생활기록부 기재요령으로 <span class="only-hr">반 전체 기록을</span><span class="only-sub">맡은 여러 반의 세특을</span> 한 번에 점검합니다.</p>
   <ol class="steps" aria-label="작업 순서">
     <li id="st1"><b>1</b>기록 올리기</li><li id="st2"><b>2</b>점검표 보기</li><li id="st3"><b>3</b>칸 눌러 고치기</li><li id="st4"><b>4</b>결과 내보내기</li>
   </ol>
-  <div class="hdrow"><span class="lock"><i></i>기록은 이 브라우저 안에서만 점검되고 어디로도 전송되지 않습니다</span><span class="ver" title="처음 만든 뒤 11번 수정">버전 12 · 2026.12.17.</span><button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>앱으로 설치</button></div>
+  <div class="hdrow"><div class="modesw" role="group" aria-label="누가 쓰나요"><button type="button" data-mode="hr">담임 선생님</button><button type="button" data-mode="sub">교과 선생님</button></div><span class="lock"><i></i>기록은 이 브라우저 안에서만 점검되고 어디로도 전송되지 않습니다</span><span class="ver" title="처음 만든 뒤 12번 수정">버전 13 · 2026.12.17.</span><button class="inst" id="instBtn" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>앱으로 설치</button></div>
 </div></header>
 
 <style>
@@ -101,7 +105,7 @@ select,input[type=text]{min-height:44px;border:1.5px solid var(--line);border-ra
 .xd>summary::-webkit-details-marker{display:none}
 .xd>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);flex:none;margin:-4px 4px 0 0;transition:transform .15s}
 .xd[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
-.xd>summary span{display:grid;gap:1px}.xd>summary small{font-size:13px;color:var(--mute);font-weight:500}
+.xd>summary>span{display:grid;gap:1px}.xd>summary small{font-size:13px;color:var(--mute);font-weight:500}
 .xdb{padding:4px 14px 14px}
 .btn.xl{width:100%;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;min-height:56px;padding:8px 14px;margin-top:8px}
 .btn.xl small{font-weight:400;font-size:13px;color:var(--mute)}.btn.pri.xl small{color:rgb(255 255 255/.85)}
@@ -129,7 +133,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
         <label class="drop" id="drop">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
           <strong>엑셀 파일을 끌어 놓거나 눌러서 고르세요</strong>
-          <span class="mute small">나이스 업로드 양식(여러 개 한꺼번에) · 개인카드 · 간단 양식 · CSV<br>다른 컴퓨터에서 저장한 <b>작업 파일</b>을 올리면 이어서 고칩니다.</span>
+          <span class="mute small"><span class="only-hr">나이스 업로드 양식(자율·동아리·진로·행특, 여러 개 한꺼번에) · 개인카드 · 간단 양식 · CSV</span><span class="only-sub">나이스 과목 세특 양식(여러 반·과목 한꺼번에) · 세특 정리표 · CSV</span><br>다른 컴퓨터에서 저장한 <b>작업 파일</b>을 올리면 이어서 고칩니다.</span>
           <input type="file" id="file" accept=".xlsx,.xls,.csv,.json" multiple hidden>
         </label>
       </div>
@@ -142,31 +146,32 @@ input[type=range]{width:100%;accent-color:var(--blue)}
         <textarea class="paste" id="oneBox" placeholder="점검할 문단을 붙여 넣으세요."></textarea>
         <div class="row" style="margin-top:10px"><select id="oneArea" aria-label="영역"><option>과목 세특</option><option>자율·자치</option><option>동아리</option><option>진로</option><option>행동특성</option><option>봉사 실적</option><option>독서(과목)</option></select><button class="btn pri" id="oneGo">점검하기</button></div>
       </div>
-      <div class="sample" id="sampleNote"><span>지금 보이는 학생 4명은 <b>가상 예시</b>입니다. 일부러 잘못된 표현을 넣어 두었습니다.</span><button class="btn sm" id="clearAll">예시 지우기</button></div>
+      <div class="sample" id="sampleNote"><span>지금 보이는 학생 <span id="sampleN">4</span>명은 <b>가상 예시</b>입니다. 일부러 잘못된 표현을 넣어 두었습니다.</span><button class="btn sm" id="clearAll">예시 지우기</button></div>
       <div class="store" id="storeBar"><span id="storeTxt"></span><button class="btn sm danger" id="wipeBtn">이 브라우저에서 기록 지우기</button></div>
     </div>
     <div class="side">
       <div class="card">
         <h3>빈 양식 받기</h3>
         <p class="mute small" style="margin:4px 0 10px">양식에 문안을 쓰고 저장한 뒤 왼쪽에 올리세요.</p>
-        <details class="xd" id="ntplDet"><summary><span><b>나이스 업로드 양식</b><small>자율·동아리·진로·행특·과목 세특 · 공통 항목을 채워 줍니다</small></span></summary>
+        <details class="xd" id="ntplDet"><summary><span><b>나이스 업로드 양식</b><small><span class="only-hr">자율·동아리·진로·행특</span><span class="only-sub">과목 세특·동아리</span> · 공통 항목을 채워 줍니다</small></span></summary>
           <div class="xdb">
           <div class="ntf" id="ntplForm">
             <label>학년도<input type="text" inputmode="numeric" data-nt="yr"></label>
-            <label>학기<input type="text" inputmode="numeric" data-nt="sem"></label>
+            <label class="only-sub">학기<input type="text" inputmode="numeric" data-nt="sem"></label>
             <label>학년<input type="text" inputmode="numeric" data-nt="gr"></label>
             <label>반<input type="text" inputmode="numeric" data-nt="cls" placeholder="예: 3"></label>
             <label>학생 수<input type="text" inputmode="numeric" data-nt="n"></label>
-            <label class="w2"><span>과목 <small>· 세특</small></span><input type="text" data-nt="subj" placeholder="예: 공통국어2"></label>
-            <label class="w2"><span>과목코드 <small>· 세특</small></span><input type="text" inputmode="numeric" data-nt="code" placeholder="나이스 코드"></label>
+            <label class="w2 only-sub"><span>과목 <small>· 세특</small></span><input type="text" data-nt="subj" placeholder="예: 공통국어2"></label>
+            <label class="w2 only-sub"><span>과목코드 <small>· 세특</small></span><input type="text" inputmode="numeric" data-nt="code" placeholder="나이스 코드"></label>
             <label class="w2"><span>부서명 <small>· 동아리</small></span><input type="text" data-nt="club" placeholder="동아리 이름"></label>
           </div>
-          <div class="ntb" id="ntplBox"><button class="btn sm" data-ntpl="auto">자율·자치</button><button class="btn sm" data-ntpl="club">동아리</button><button class="btn sm" data-ntpl="career">진로</button><button class="btn sm" data-ntpl="beh">행동특성</button><button class="btn sm" data-ntpl="se">과목 세특</button><button class="btn sm pri" data-ntpl="all">5종 모두(zip)</button></div>
-          <p class="hint">영역 구분·학년도·학년·반·번호가 학생 수만큼 미리 적힙니다(세특은 학기·과목·과목코드·'재학'까지, 동아리는 부서명까지). 학생개인번호·성명과 기록만 채우고, 빠진 번호나 남는 줄은 지운 뒤 올리세요.</p>
+          <div class="ntb" id="ntplBox"><button class="btn sm only-hr" data-ntpl="auto">자율·자치</button><button class="btn sm" data-ntpl="club">동아리</button><button class="btn sm only-hr" data-ntpl="career">진로</button><button class="btn sm only-hr" data-ntpl="beh">행동특성</button><button class="btn sm only-sub" data-ntpl="se">과목 세특</button><button class="btn sm pri" data-ntpl="all">4종 모두(zip)</button></div>
+          <p class="hint only-hr">영역 구분·학년도·학년·반·번호가 학생 수만큼 미리 적힙니다(동아리는 부서명까지). 학생개인번호·성명과 기록만 채우고, 빠진 번호나 남는 줄은 지운 뒤 올리세요.</p>
+          <p class="hint only-sub">세특은 학년도·학기·학년·과목·과목코드·학적변동('재학')과, 반을 적으면 반/번호까지 미리 적힙니다. 반마다 따로 받으세요. 동아리는 영역 구분·학년도·부서명이 적힙니다. 학생개인번호·성명과 기록만 채우고, 남는 줄은 지운 뒤 올리세요.</p>
           </div></details>
-        <button class="btn xl" id="tplCard"><b>개인카드 양식</b><small>21명 · 누가기록 메모와 최종 문안, Byte 자동 계산</small></button>
-        <button class="btn xl" id="tplSimple"><b>간단 양식</b><small>번호·성명·영역·내용 네 칸</small></button>
-        <p class="hint" id="tplAlt">단추가 안 되면 <a href="card-template.xlsx" download="생활기록부_개인카드_양식.xlsx">개인카드 양식 바로 받기</a></p>
+        <button class="btn xl only-hr" id="tplCard"><b>개인카드 양식</b><small>21명 · 누가기록 메모와 최종 문안, Byte 자동 계산</small></button>
+        <button class="btn xl" id="tplSimple"><b class="only-hr">간단 양식</b><small class="only-hr">번호·성명·영역·내용 네 칸</small><b class="only-sub">세특 정리표 양식</b><small class="only-sub">반·번호·성명·과목·내용. 교과협의회 초안이나 나이스 양식이 없을 때</small></button>
+        <p class="hint only-hr" id="tplAlt">단추가 안 되면 <a href="card-template.xlsx" download="생활기록부_개인카드_양식.xlsx">개인카드 양식 바로 받기</a></p>
       </div>
       <div class="card set">
         <div id="limitBox"></div>
@@ -180,7 +185,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
           <div class="row"><input type="text" id="myBan" placeholder="쉼표로 구분" style="flex:1"><button class="btn sm" id="myBanGo">적용</button></div>
           <label>괜찮다고 정한 표현</label>
           <div class="alts" id="allowList" style="margin-top:0"></div>
-          <div class="hint">고치기 판에서 '반 전체에서 괜찮음'을 누른 표현입니다. ×를 누르면 다시 점검합니다.</div>
+          <div class="hint">고치기 판에서 '<span class="wholeS">반 전체</span>에서 괜찮음'을 누른 표현입니다. ×를 누르면 다시 점검합니다.</div>
           </div></details>
       </div>
     </div>
@@ -201,7 +206,7 @@ table.mx{border-collapse:collapse;width:100%;min-width:760px}
 .mx th{font-size:14px;color:var(--mute);font-weight:700;text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);background:var(--soft)}
 .mx th small{display:block;font-weight:500;font-size:12.5px}
 .mx td{padding:6px;border-bottom:1px solid var(--line)}.mx tr:last-child td{border-bottom:0}
-.mx td.no{padding-left:14px;color:var(--mute);font-variant-numeric:tabular-nums;width:48px}
+.mx td.no{padding-left:14px;color:var(--mute);font-variant-numeric:tabular-nums;width:48px;white-space:nowrap}
 .mx td.nm{font-weight:800;white-space:nowrap}
 .cell{width:100%;min-height:58px;border-radius:10px;border:2px solid transparent;padding:7px 10px 9px;text-align:left;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;position:relative;background:var(--soft)}
 .cell .ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;grid-row:span 2}
@@ -216,6 +221,10 @@ table.mx{border-collapse:collapse;width:100%;min-width:760px}
 .cell.sel{border-color:var(--ink)}.cell.dim{opacity:.3}
 .cell .done{position:absolute;top:6px;right:8px;font-size:11.5px;font-weight:800;color:var(--blue)}
 .btn .cnt{margin-left:4px;font-variant-numeric:tabular-nums;font-size:13px;background:rgb(255 255 255/.22);border-radius:999px;padding:1px 8px}.btn .cnt:empty{display:none}
+.clsf{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 14px;align-items:center}
+.clsf button{min-height:36px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:0 14px;font-weight:700;font-size:14.5px;color:var(--ink)}
+.clsf button small{color:var(--mute);font-weight:500;margin-left:4px}
+.clsf button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.clsf button[aria-pressed=true] small{color:inherit;opacity:.8}
 .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:12px;align-items:center}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:18px;height:18px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-style:normal;font-size:11px;font-weight:800}
@@ -225,6 +234,7 @@ table.mx{border-collapse:collapse;width:100%;min-width:760px}
   <div class="sech" style="justify-content:space-between"><div class="row"><span class="num">2</span><h2>점검표</h2></div>
     <div class="row"><button class="btn pri" id="nextIssue" title="고칠 문제가 있는 칸을 앞에서부터 하나씩 엽니다">문제 있는 칸 차례로 고치기<span class="cnt" id="todoCnt"></span></button><button class="btn" id="rpOpen">반 전체에서 바꾸기</button><button class="btn ghost" id="goExport">결과 내보내기 ↓</button></div></div>
   <div class="flt" id="flt"></div>
+  <div class="clsf" id="clsf" hidden></div>
   <div class="tbl"><table class="mx" id="mx"></table></div>
   <div class="legend"><span><i style="background:var(--red)">✕</i>금지 표현·분량 초과</span><span><i style="background:var(--amber)">!</i>확인 필요·미입력</span><span><i style="background:var(--green)">✓</i>적정</span><span>막대 = 가용 Byte 대비 분량</span><span>위 숫자 상자를 누르면 그 칸만 보입니다</span></div>
 </div></section>
@@ -271,7 +281,9 @@ mark.same{background:light-dark(#ffd4d0,#5e2320);color:inherit}
   <div class="sech"><span class="num">4</span><h2>결과 내보내기</h2></div>
   <div class="xg">
     <div class="neis wide" id="neisPanel" hidden></div>
-    <div class="card wide" id="cardBox"><h3>고친 개인카드</h3><p class="mute small" style="margin:0">고친 문안을 개인카드 엑셀에 넣어 받습니다. 받기 전에 남은 문제를 한 번 더 보여 줍니다.</p>
+    <div class="card wide only-sub" id="seBox"><h3>세특 정리표</h3><p class="mute small" style="margin:0">반·번호·성명·과목·최종 문안·Byte를 한 표로 모읍니다. 교과협의회 검토나 초안 보관에 쓰고, 다시 올리면 이어서 점검합니다. 나이스에는 바로 올릴 수 없으니, 나이스 양식으로 작업했다면 위의 수정본이 최종본입니다.</p>
+      <button class="btn pri xl" id="seTblBtn"><b>세특 정리표 받기</b><small>엑셀 · 파일 이름에 받은 날짜와 시각이 붙습니다</small></button></div>
+    <div class="card wide only-hr" id="cardBox"><h3>고친 개인카드</h3><p class="mute small" style="margin:0">고친 문안을 개인카드 엑셀에 넣어 받습니다. 받기 전에 남은 문제를 한 번 더 보여 줍니다.</p>
       <button class="btn pri xl" id="cardBtn"><b>고친 개인카드 받기</b><small>파일 이름에 받은 날짜와 시각이 붙습니다</small></button></div>
     <div class="card"><h3>점검 결과</h3><p class="mute small" style="margin:0">보고·결재용 한 장 요약과 학생별 지적 사항</p>
       <button class="btn xl" id="sumBtn"><b>점검 결과 요약 인쇄</b><small>학생별 문제 건수와 고침·검토 현황을 한 장으로</small></button>
@@ -355,7 +367,7 @@ textarea.edit:focus{border-color:var(--blue)}
     <div class="rg" id="ruleList"></div>
   </details>
 </div></section>
-<footer class="ft"><div class="wrap"><details class="vlog"><summary>버전 12 (2026.12.17.) · 처음 만든 뒤 11번 수정 · 수정 내역 보기</summary><ol reversed><li><b>버전 12</b> <span class="vd">2026.12.17.</span> 쉽게 쓰기: 1단계 간소화, '문제 있는 칸 차례로 고치기', 고치기 창 '다음 고칠 칸'·Ctrl+Enter, 반 전체에서 바꾸기, 받기 전 확인 창, 파일 이름에 날짜·시각, 작업 파일 저장·불러오기, 점검 결과 요약 인쇄, '결과 내보내기' 칸</li><li><b>버전 11</b> <span class="vd">2026.12.17.</span> 나이스 양식 번호 칸 채우기(기본 25명)</li><li><b>버전 10</b> <span class="vd">2026.12.17.</span> 나이스 양식에 영역 구분·학년도 등 공통 항목 미리 채우기</li><li><b>버전 9</b> <span class="vd">2026.12.17.</span> 나이스 빈 양식 받기, 버전 표시</li><li><b>버전 8</b> <span class="vd">2026.12.17.</span> 나이스 업로드 양식 읽기·수정본 받기, 변경 전후 기록, 대체어 추천</li><li><b>버전 7</b> <span class="vd">2026.12.08.</span> 만든이 표기</li><li><b>버전 6</b> <span class="vd">2026.12.07.</span> 앱으로 설치, 인터넷 없이 사용</li><li><b>버전 5</b> <span class="vd">2026.12.07.</span> 기록 지우기 단추</li><li><b>버전 4</b> <span class="vd">2026.12.07.</span> 웹사이트로 게시</li><li><b>버전 3</b> <span class="vd">2026.12.06.</span> 고친 개인카드 받기, 실제 초안으로 규칙 조정, 반 전체 예외, 학교 마크</li><li><b>버전 2</b> <span class="vd">2026.12.06.</span> 화면 다시 설계, 엑셀 양식 받기, 평가어 추천, 걸러 보기·검토 완료</li><li><b>버전 1</b> <span class="vd">2026.12.06.</span> 처음 만듦: 학교 금지어·기재요령 점검, 개인카드 읽기, 비슷한 기록 찾기</li></ol></details><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
+<footer class="ft"><div class="wrap"><details class="vlog"><summary>버전 13 (2026.12.17.) · 처음 만든 뒤 12번 수정 · 수정 내역 보기</summary><ol reversed><li><b>버전 13</b> <span class="vd">2026.12.17.</span> 담임용·교과용 나누기(두 작업 따로 저장), 교과용 반별 보기·세특 정리표, 다른 용도 파일 안내</li><li><b>버전 12</b> <span class="vd">2026.12.17.</span> 쉽게 쓰기: 1단계 간소화, '문제 있는 칸 차례로 고치기', 고치기 창 '다음 고칠 칸'·Ctrl+Enter, 반 전체에서 바꾸기, 받기 전 확인 창, 파일 이름에 날짜·시각, 작업 파일 저장·불러오기, 점검 결과 요약 인쇄, '결과 내보내기' 칸</li><li><b>버전 11</b> <span class="vd">2026.12.17.</span> 나이스 양식 번호 칸 채우기(기본 25명)</li><li><b>버전 10</b> <span class="vd">2026.12.17.</span> 나이스 양식에 영역 구분·학년도 등 공통 항목 미리 채우기</li><li><b>버전 9</b> <span class="vd">2026.12.17.</span> 나이스 빈 양식 받기, 버전 표시</li><li><b>버전 8</b> <span class="vd">2026.12.17.</span> 나이스 업로드 양식 읽기·수정본 받기, 변경 전후 기록, 대체어 추천</li><li><b>버전 7</b> <span class="vd">2026.12.08.</span> 만든이 표기</li><li><b>버전 6</b> <span class="vd">2026.12.07.</span> 앱으로 설치, 인터넷 없이 사용</li><li><b>버전 5</b> <span class="vd">2026.12.07.</span> 기록 지우기 단추</li><li><b>버전 4</b> <span class="vd">2026.12.07.</span> 웹사이트로 게시</li><li><b>버전 3</b> <span class="vd">2026.12.06.</span> 고친 개인카드 받기, 실제 초안으로 규칙 조정, 반 전체 예외, 학교 마크</li><li><b>버전 2</b> <span class="vd">2026.12.06.</span> 화면 다시 설계, 엑셀 양식 받기, 평가어 추천, 걸러 보기·검토 완료</li><li><b>버전 1</b> <span class="vd">2026.12.06.</span> 처음 만듦: 학교 금지어·기재요령 점검, 개인카드 읽기, 비슷한 기록 찾기</li></ol></details><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
 <style>.ft{padding:24px 0 40px;font-size:13.5px;color:var(--mute)}.ft p{margin:4px 0}.vlog{margin-bottom:8px}.vlog summary{cursor:pointer;font-weight:700;color:var(--ink);min-height:36px;display:flex;align-items:center}.vlog ol{margin:4px 0 8px;padding-left:18px;list-style:none}.vlog li{margin:3px 0}.vlog .vd{color:var(--mute);font-variant-numeric:tabular-nums;margin:0 4px}
 .ft .maker{color:var(--ink);font-weight:700}</style>
 <style>
@@ -388,6 +400,7 @@ ins{background:light-dark(#d7f5e3,#123824);color:light-dark(#05603a,#7ee2a8);tex
 .mbox h3{font-size:20px;margin:0 0 6px}
 .mbox label.f2{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;margin-top:10px}
 .mbox input[type=text],.mbox input[type=password]{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:0 12px;font-size:16px;color:var(--ink)}
+.mchoose{display:grid;gap:10px;margin-top:14px}.mchoose .btn.xl{margin:0;min-height:72px}.mchoose .btn.xl b{font-size:18px}
 .mbtn{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
 .pf{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .pf li{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;background:var(--soft);border-radius:10px;padding:10px 12px}
@@ -416,6 +429,9 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 const byteOf=s=>{let b=0;for(const ch of s)b+=ch.codePointAt(0)>127?3:1;return b};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
+let MODE=LS.get('sgbc-mode',null);const MODE_FIRST=!MODE;if(!MODE)MODE='hr';
+const K=n=>(MODE==='sub'?'sgbc-sub-':'sgbc-')+n;
+const W=()=>MODE==='sub'?'전체':'반 전체',WL=()=>MODE==='sub'?'맡은 학생 전체':'반 전체';
 /* ---------- 규칙 ---------- */
 const R=[
  {g:'학교 금지어',lv:'ban',re:/정화\s?여(자)?(고|고등학교)/g,msg:'학교명',why:'재학 학교를 알 수 있는 내용은 어떤 항목에도 기재 불가',p:'p.19'},
@@ -524,7 +540,8 @@ function issuesFor(st,a,t,slot){const ig=S.ign[st.id+'|'+a.k+'|'+slot]||[];retur
 const worst=iss=>iss.some(i=>i.lv==='ban')?'ban':iss.some(i=>i.lv==='warn')?'warn':'ok';
 
 /* ---------- 상태 ---------- */
-const S={students:[],areas:[],src:'',sim:12,fill:true,sel:null,filter:'all',ign:{},done:{},view:'check',neis:[]};
+const S={students:[],areas:[],src:'',sim:12,fill:true,sel:null,filter:'all',ign:{},done:{},view:'check',neis:[],cls:''};
+const clsOf=st=>{const m=String(st.no).match(/^(\d+)-/);return m?m[1]:''};
 const SAMPLE=[
  {no:1,name:'김하늘',hope:'교육',recs:{
   auto:'학급 규칙 만들기 활동(2026.3.13)에서 모둠원의 의견을 항목별로 정리하여 학급 규칙 초안을 제안함. 학교폭력예방교육(2026.05.22.)의 역할극에서 방관자 역할을 맡아 개입 방법을 구체적으로 시연하는 모습이 인상적임. 학급회의를 통해 친구들의 의견을 존중하는 태도의 필요성을 느낌.',
@@ -555,11 +572,11 @@ function loadSample(){
   S.areas=CARD_AREAS;S.src='sample';S.ign={};S.done={};
   S.students=SAMPLE.map((s,i)=>({id:'s'+i,no:s.no,name:s.name,hope:s.hope,recs:Object.fromEntries(Object.entries(s.recs).map(([k,v])=>[k,{text:v,orig:v}])),vol:s.vol.map(v=>({...v,orig:v.text}))}));
 }
-function save(){LS.set('sgbc-work',{savedAt:Date.now(),students:S.students,areas:S.areas.map(a=>({k:a.k,name:a.name,max:a.max,vol:!!a.vol})),src:S.src,ign:S.ign,done:S.done})}
-function restore(){const d=LS.get('sgbc-work',null);if(d&&d.students&&d.students.length){Object.assign(S,{students:d.students,areas:d.areas,src:d.src,ign:d.ign||{},done:d.done||{}});return true}return false}
+function save(){LS.set(K('work'),{savedAt:Date.now(),students:S.students,areas:S.areas.map(a=>({k:a.k,name:a.name,max:a.max,vol:!!a.vol})),src:S.src,ign:S.ign,done:S.done})}
+function restore(){const d=LS.get(K('work'),null);if(d&&d.students&&d.students.length){Object.assign(S,{students:d.students,areas:d.areas,src:d.src,ign:d.ign||{},done:d.done||{}});return true}return false}
 
 /* ---------- 불러오기 ---------- */
-function setData(students,areas,src){if(src!=='card'){ORIG=null;LS.del('sgbc-orig')}if(src!=='neis'){S.neis=[];LS.del('sgbc-neis')}Object.assign(S,{students,areas,src,sel:null,filter:'all',ign:{},done:{}});closeEd();save();renderAll();$('#results').scrollIntoView({behavior:'smooth'});toast(`학생 ${students.length}명의 기록을 불러왔습니다.`)}
+function setData(students,areas,src){if(src!=='card'){ORIG=null;LS.del(K('orig'))}if(src!=='neis'){S.neis=[];LS.del(K('neis'))}Object.assign(S,{students,areas,src,sel:null,filter:'all',ign:{},done:{},cls:''});closeEd();save();renderAll();$('#results').scrollIntoView({behavior:'smooth'});toast(`학생 ${students.length}명의 기록을 불러왔습니다.`)}
 function cellStr(ws,addr){const c=ws&&ws[addr];if(!c)return'';const v=c.w!==undefined&&c.t!=='n'?c.w:c.v;return v==null?'':String(v).replace(/\r\n?/g,'\n').trim()}
 function readCard(wb){
   const sheets=wb.SheetNames.filter(n=>/^\d+번$/.test(n)).sort((a,b)=>parseInt(a)-parseInt(b));
@@ -578,17 +595,20 @@ function fromRows(rows,fallbackArea){
   let h=-1,ci={};
   for(let i=0;i<Math.min(rows.length,10);i++){
     const r=rows[i].map(x=>String(x??''));const find=re=>r.findIndex(c=>re.test(c));
-    const c={no:find(/번호/),name:find(/성명|이름/),area:find(/영역|항목|과목/),text:find(/내용|특기사항|문안|세특|기록/)};
+    const c={no:find(/번호/),name:find(/성명|이름/),area:find(/영역|항목|과목/),text:find(/내용|특기사항|문안|세특|기록/),ban:find(/^반$/),lim:find(/한도/)};
     if(c.text>=0&&(c.no>=0||c.name>=0)){h=i;ci=c;break}
   }
   const body=h>=0?rows.slice(h+1):rows;
   if(h<0){const w=Math.max(...rows.map(r=>r.length));ci=w>=4?{no:0,name:1,area:2,text:3}:w===3?{no:0,name:1,text:2,area:-1}:w===2?{no:0,text:1,name:-1,area:-1}:{text:0,no:-1,name:-1,area:-1}}
   const map=new Map(),areas=new Map();
   body.forEach((r,i)=>{
-    const text=String(r[ci.text]??'').replace(/\r\n?/g,'\n').trim();const no=ci.no>=0?String(r[ci.no]??'').trim():String(i+1);const name=ci.name>=0?String(r[ci.name]??'').trim():'';
+    const text=String(r[ci.text]??'').replace(/\r\n?/g,'\n').trim();let no=ci.no>=0?String(r[ci.no]??'').trim():String(i+1);const name=ci.name>=0?String(r[ci.name]??'').trim():'';
     if(!text&&!name)return;if(/^예시/.test(no))return;
-    const a=areaOf(ci.area>=0&&r[ci.area]?r[ci.area]:fallbackArea);areas.set(a.k,a);
-    const key=no+'|'+name;if(!map.has(key))map.set(key,{id:'g'+map.size,no:parseInt(no)||no,name,hope:'',recs:{},vol:[]});
+    const bn=ci.ban>=0?String(r[ci.ban]??'').replace(/반$/,'').trim():'';if(bn&&no)no=`${parseInt(bn)||bn}-${parseInt(no)||no}`;
+    const a=areaOf(ci.area>=0&&r[ci.area]?r[ci.area]:fallbackArea);
+    if(ci.lim>=0&&a.k.startsWith('se:')){const v=parseInt(r[ci.lim]);if(v>=100&&v<=1500)a.max=v}
+    if(!areas.has(a.k))areas.set(a.k,a);
+    const key=no+'|'+name;if(!map.has(key))map.set(key,{id:'g'+map.size,no:/^\d+-\d+$/.test(no)?no:(parseInt(no)||no),name,hope:'',recs:{},vol:[]});
     const st=map.get(key);
     if(a.vol)st.vol.push({date:'',place:'',text,h:'',orig:text});else{const prev=st.recs[a.k];const v=prev?prev.text+'\n'+text:text;st.recs[a.k]={text:v,orig:v}}
   });
@@ -602,13 +622,12 @@ async function handleFile(f,pre){
     const buf=pre||await f.arrayBuffer();const wb=XLSX.read(buf.slice(0),{type:'array'});
     if(wb.SheetNames.some(n=>/^\d+번$/.test(n))){
       const st=readCard(wb);if(!st.length){toast('개인카드에 입력된 학생 기록이 아직 없습니다.');return}
-      ORIG={b64:bufToB64(buf),name:f.name};LS.set('sgbc-orig',ORIG);
-      setData(st,CARD_AREAS,'card');
+      suggestMode(['auto'],()=>{ORIG={b64:bufToB64(buf),name:f.name};LS.set(K('orig'),ORIG);setData(st,CARD_AREAS,'card')});
     }else{
       const name=wb.SheetNames.find(n=>/입력/.test(n))||wb.SheetNames[0];
       const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,defval:'',raw:false});
       const r=fromRows(rows,'과목 세특');if(!r.students.length){toast('읽을 수 있는 기록을 찾지 못했습니다.');return}
-      setData(r.students,r.areas,'file');
+      suggestMode(r.areas.map(a=>a.k),()=>setData(r.students,r.areas,'file'));
     }
   }catch(e){toast('파일을 읽지 못했습니다. .xlsx 또는 .csv인지 확인해 주세요.')}
 }
@@ -619,7 +638,7 @@ async function handleFiles(list){
   if(!window.XLSX||!window.JSZip){toast('엑셀 읽기 도구를 불러오는 중입니다. 잠시 후 다시 해 주세요.');return}
   const neis=[];let other=null,otherBuf=null;
   for(const f of files){const buf=await f.arrayBuffer();let n=null;if(/\.xlsx$/i.test(f.name))n=await readNeisFile(f,buf);if(n)neis.push(n);else if(!other){other=f;otherBuf=buf}}
-  if(neis.length){importNeis(neis);if(other)setTimeout(()=>toast('나이스 양식이 아닌 파일은 건너뛰었습니다. 그 파일은 따로 올려 주세요.'),2800);return}
+  if(neis.length){suggestMode(neis.map(n=>n.areaK),()=>importNeis(neis));if(other)setTimeout(()=>toast('나이스 양식이 아닌 파일은 건너뛰었습니다. 그 파일은 따로 올려 주세요.'),2800);return}
   if(files.length>1)toast('여러 파일은 나이스 양식일 때만 한꺼번에 올릴 수 있습니다. 첫 파일만 읽습니다.');
   return handleFile(other,otherBuf);
 }
@@ -670,14 +689,15 @@ function cellMatch(info,f,a,key){
   return true;
 }
 function renderAll(){
-  $('#sampleNote').classList.toggle('on',S.src==='sample');
+  $('#sampleNote').classList.toggle('on',S.src==='sample');$('#sampleN').textContent=S.students.length;
   {const real=S.students.length&&S.src!=='sample';$('#storeBar').classList.toggle('on',!!real);
-   if(real){const d=LS.get('sgbc-work',null);const t=d&&d.savedAt?new Date(d.savedAt):null;
-    $('#storeTxt').textContent=`학생 ${S.students.length}명의 기록이 이 브라우저에 저장되어 있습니다${t?` (마지막 저장 ${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')})`:''}. 점검을 마치면 지워 주세요.`}}
+   if(real){const d=LS.get(K('work'),null);const t=d&&d.savedAt?new Date(d.savedAt):null;
+    $('#storeTxt').textContent=`${MODE==='sub'?'교과용':'담임용'} 학생 ${S.students.length}명의 기록이 이 브라우저에 저장되어 있습니다${t?` (마지막 저장 ${t.getMonth()+1}월 ${t.getDate()}일 ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')})`:''}. 점검을 마치면 지워 주세요.`}}
   $('#simV').textContent=S.sim+'%';
   let nb=0,nw=0,over=0,empty=0,todo=0,total=0;const tb=[];
   const head=`<thead><tr><th>번호</th><th>성명</th>${S.areas.map(a=>`<th>${esc(a.name)}<small>${a.vol?'실적별 ':''}${a.max.toLocaleString()}Byte</small></th>`).join('')}</tr></thead>`;
   for(const st of S.students){
+    if(S.cls&&clsOf(st)!==S.cls)continue;
     let rowHit=false;
     const tds=S.areas.map(a=>{
       const key=st.id+'|'+a.k,info=recInfo(st,a),iss=info.iss;
@@ -698,7 +718,7 @@ function renderAll(){
   const pairs=simPairs();
   const F=[['all','bl',S.students.length,'전체 학생'],['ban','r',nb,'금지 표현·초과'],['warn','a',nw,'확인 필요'],['over','r',over,'분량 초과 칸'],['empty','a',empty,'미입력 칸'],['todo','bl',todo,'검토할 칸']];
   $('#flt').innerHTML=F.map(([k,c,n,l])=>`<button class="f ${c}" data-f="${k}" aria-pressed="${S.filter===k}"><b>${n}</b><span>${l}</span></button>`).join('');
-  renderSim(pairs);renderEval();renderAllow();renderNeis();renderHist();renderLimits();setStation();
+  renderCls();renderSim(pairs);renderEval();renderAllow();renderNeis();renderHist();renderLimits();setStation();
   $('#todoCnt').textContent=todo?`${todo}칸 남음`:'';if($('#edTodo'))$('#edTodo').textContent=todo;renderExport();
 }
 function renderAllow(){$('#allowList').innerHTML=ALLOW.length?ALLOW.map((k,i)=>{const [m,w]=k.split('|');return `<button class="alt" data-unallow="${i}" title="다시 점검하기">${esc(w)}<small>${esc(m)} ×</small></button>`}).join(''):'<span class="mute small">아직 없습니다.</span>'}
@@ -723,7 +743,7 @@ const LV=[['ban','금지','✕','var(--red)'],['warn','확인 필요','!','var(-
 function issHTML(iss,t,slot,alt){
   if(!iss.length)return '<div class="okmsg">✓ 찾은 문제가 없습니다.</div>';
   return LV.map(([lv,name,ic,col])=>{const L=iss.filter(i=>i.lv===lv).sort((a,b)=>a.s-b.s);if(!L.length)return'';
-    return `<div class="ig"><h4><i style="background:${col}">${ic}</i>${name} ${L.length}</h4><ul class="iss">${L.map(i=>{const k=iss.indexOf(i);return `<li class="${lv}"><div class="t">${esc(i.msg)}${i.s>=0?`<button class="q" data-go="${slot}:${i.s}:${i.e}" title="문안에서 찾기">${esc(t.slice(i.s,i.e))}</button>`:''}</div><div class="w">${esc(i.why)}${i.p?` (${esc(i.p)})`:''}</div>${alt&&i.s>=0?(()=>{const h=altAt(t,i.s,i.e);return h?`<div class="alts"><span class="mute small">바꿔 쓰기</span>${altChips(h.xi,h.m,t,h.m.index)}</div>`:''})():''}<div class="row">${i.fix!==undefined?`<button class="btn sm" data-fix="${slot}:${k}">${esc(i.fl||'바꾸기')}</button>`:''}${lv!=='info'||i.g==='교사 평가'?`<button class="btn sm ghost" data-ign="${slot}:${k}">이 칸에서만 숨기기</button>`:''}${lv!=='info'&&i.s>=0?`<button class="btn sm ghost" data-allow="${slot}:${k}">반 전체에서 괜찮음</button>`:''}${lv!=='info'&&i.s>=0?(()=>{const n=rpTargets(t.slice(i.s,i.e)).length;return n>1?`<button class="btn sm ghost" data-rall="${slot}:${k}">반 전체 ${n}칸에서 바꾸기</button>`:''})():''}</div></li>`}).join('')}</ul></div>`}).join('');
+    return `<div class="ig"><h4><i style="background:${col}">${ic}</i>${name} ${L.length}</h4><ul class="iss">${L.map(i=>{const k=iss.indexOf(i);return `<li class="${lv}"><div class="t">${esc(i.msg)}${i.s>=0?`<button class="q" data-go="${slot}:${i.s}:${i.e}" title="문안에서 찾기">${esc(t.slice(i.s,i.e))}</button>`:''}</div><div class="w">${esc(i.why)}${i.p?` (${esc(i.p)})`:''}</div>${alt&&i.s>=0?(()=>{const h=altAt(t,i.s,i.e);return h?`<div class="alts"><span class="mute small">바꿔 쓰기</span>${altChips(h.xi,h.m,t,h.m.index)}</div>`:''})():''}<div class="row">${i.fix!==undefined?`<button class="btn sm" data-fix="${slot}:${k}">${esc(i.fl||'바꾸기')}</button>`:''}${lv!=='info'||i.g==='교사 평가'?`<button class="btn sm ghost" data-ign="${slot}:${k}">이 칸에서만 숨기기</button>`:''}${lv!=='info'&&i.s>=0?`<button class="btn sm ghost" data-allow="${slot}:${k}">${W()}에서 괜찮음</button>`:''}${lv!=='info'&&i.s>=0?(()=>{const n=rpTargets(t.slice(i.s,i.e)).length;return n>1?`<button class="btn sm ghost" data-rall="${slot}:${k}">${W()} ${n}칸에서 바꾸기</button>`:''})():''}</div></li>`}).join('')}</ul></div>`}).join('');
 }
 let cur={iss:[],text:[]},caret=null;
 function openEd(){$('#drawer').classList.add('on');document.body.style.overflow='hidden'}
@@ -771,7 +791,7 @@ function refreshVol(st,a,j){
   $('#vi'+j).innerHTML=issHTML(iss,v.text,j);
 }
 function select(id,k){commitManual();S.sel={id,k};S.view='check';renderAll();renderEditor()}
-function cells(){const c=[];S.students.forEach(s=>S.areas.forEach(a=>{if(!a.vol&&!s.recs[a.k])return;c.push([s.id,a.k])}));return c}
+function cells(){const c=[];S.students.filter(s=>!S.cls||clsOf(s)===S.cls).forEach(s=>S.areas.forEach(a=>{if(!a.vol&&!s.recs[a.k])return;c.push([s.id,a.k])}));return c}
 function moveSel(d){if(!S.sel)return;const c=cells();let i=c.findIndex(x=>x[0]===S.sel.id&&x[1]===S.sel.k);i=(i+d+c.length)%c.length;select(c[i][0],c[i][1])}
 function nextIssue(){
   const c=cells();if(!c.length)return;let i=S.sel?c.findIndex(x=>x[0]===S.sel.id&&x[1]===S.sel.k):-1;
@@ -782,7 +802,7 @@ function nextIssue(){
 
 
 /* ---------- 고친 개인카드 받기 ---------- */
-let ORIG=LS.get('sgbc-orig',null);
+let ORIG=LS.get(K('orig'),null);
 const TPL_URL=/claude/.test(location.hostname)?'/_blob/84aca1f4d2682e2fd6b73f7f72ea21e9':'card-template.xlsx';
 function bufToB64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function b64ToBuf(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
@@ -834,7 +854,7 @@ async function buildCard(){
 const SCHOOL_RE='정화\\s?여(자)?(고|고등학교)';
 
 /* ---------- 나이스 업로드 양식 ---------- */
-S.neis=LS.get('sgbc-neis',[]);
+S.neis=LS.get(K('neis'),[]);
 async function readSheetXml(buf){
   const zip=await JSZip.loadAsync(buf),P=new DOMParser();
   const wbx=P.parseFromString(await zip.file('xl/workbook.xml').async('string'),'application/xml');
@@ -904,9 +924,9 @@ function importNeis(files){
   areas.sort((x,y)=>ord(x.k)-ord(y.k));
   const key=s=>{const m=String(s.no).match(/(\d+)-(\d+)/);return m?(+m[1])*1000+(+m[2]):1e6};
   students.sort((x,y)=>key(x)-key(y));
-  S.neis=neis;LS.set('sgbc-neis',neis);
+  S.neis=neis;LS.set(K('neis'),neis);
   if(merge){Object.assign(S,{students,areas});save();renderAll();$('#results').scrollIntoView({behavior:'smooth'});toast(`나이스 양식 ${files.length}개를 더했습니다. 학생 ${students.length}명.`)}
-  else{setData(students,areas,'neis');S.neis=neis;LS.set('sgbc-neis',neis);renderAll()}
+  else{setData(students,areas,'neis');S.neis=neis;LS.set(K('neis'),neis);renderAll()}
 }
 const xmlEsc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r?\n/g,'&#xd;&#xa;');
 function replaceCellRaw(xml,addr,text){
@@ -1072,7 +1092,7 @@ $('#pasteGo').addEventListener('click',()=>{
   const rows=$('#pasteBox').value.split(/\n/).filter(l=>l.trim()).map(l=>l.split('\t'));
   if(!rows.length){toast('붙여 넣은 내용이 없습니다.');return}
   const r=fromRows(rows,$('#pasteArea').value);if(!r.students.length){toast('읽을 수 있는 기록이 없습니다.');return}
-  setData(r.students,r.areas,'paste');
+  suggestMode(r.areas.map(a=>a.k),()=>setData(r.students,r.areas,'paste'));
 });
 $('#oneGo').addEventListener('click',()=>{
   const t=$('#oneBox').value.trim();if(!t){toast('점검할 문단을 넣어 주세요.');return}
@@ -1084,14 +1104,14 @@ $('#sim').addEventListener('input',e=>{S.sim=+e.target.value;renderAll()});
 $('#fill').addEventListener('change',e=>{S.fill=e.target.checked;renderAll();if(S.sel)renderEditor()});
 $('#myBan').value=myBan.join(', ');
 $('#myBanGo').addEventListener('click',()=>{myBan=$('#myBan').value.split(',').map(s=>s.trim()).filter(Boolean);LS.set('sgbc-ban',myBan);renderAll();if(S.sel)renderEditor();toast(myBan.length?`금지어 ${myBan.length}개를 적용했습니다.`:'추가 금지어를 비웠습니다.')});
-$('#clearAll').addEventListener('click',()=>{LS.del('sgbc-work');LS.del('sgbc-orig');LS.del('sgbc-neis');S.neis=[];ORIG=null;Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();toast('예시를 지웠습니다. 파일을 올려 주세요.')});
+$('#clearAll').addEventListener('click',()=>{LS.del(K('work'));LS.del(K('orig'));LS.del(K('neis'));S.neis=[];ORIG=null;Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();toast('예시를 지웠습니다. 파일을 올려 주세요.')});
 let armT;
 $('#wipeBtn').addEventListener('click',e=>{const b=e.currentTarget;
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='한 번 더 누르면 모두 지워집니다';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='이 브라우저에서 기록 지우기'},4000);return}
   clearTimeout(armT);b.classList.remove('armed');b.textContent='이 브라우저에서 기록 지우기';
-  LS.del('sgbc-work');LS.del('sgbc-orig');LS.del('sgbc-neis');S.neis=[];ORIG=null;$('#pasteBox').value='';$('#oneBox').value='';
+  ['sgbc-','sgbc-sub-'].forEach(x=>['work','orig','neis'].forEach(n=>LS.del(x+n)));S.neis=[];ORIG=null;$('#pasteBox').value='';$('#oneBox').value='';
   Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();
-  toast('학생 기록과 올린 파일을 이 브라우저에서 모두 지웠습니다.')});
+  toast('담임용·교과용의 학생 기록과 올린 파일을 이 브라우저에서 모두 지웠습니다.')});
 $('#allowList').addEventListener('click',e=>{const b=e.target.closest('[data-unallow]');if(!b)return;ALLOW.splice(+b.dataset.unallow,1);LS.set('sgbc-allow',ALLOW);renderAll();if(S.sel)renderEditor();toast('다시 점검합니다.')});
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('.f');if(!b)return;S.filter=S.filter===b.dataset.f?'all':b.dataset.f;renderAll()});
 $('#mx').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.absent){toast('이 학생은 이 영역 파일에 없습니다.');return}select(c.dataset.id,c.dataset.k)});
@@ -1131,7 +1151,7 @@ $('#edBody').addEventListener('click',e=>{
   if(ig){const [sl,k]=ig.dataset.ign.split(':').map(Number);const i=cur.iss[sl][k],key=st.id+'|'+a.k+'|'+sl;(S.ign[key]=S.ign[key]||[]).push(ikey(i,cur.text[sl]));save();renderAll();renderEditor();toast('이 항목을 숨겼습니다.');return}
   const ra=e.target.closest('[data-rall]');if(ra){const [sl,k]=ra.dataset.rall.split(':').map(Number);const i=cur.iss[sl][k];openReplace(cur.text[sl].slice(i.s,i.e),i.fix!==undefined?i.fix:'');return}
   const al=e.target.closest('[data-allow]');
-  if(al){const [sl,k]=al.dataset.allow.split(':').map(Number);const key=ikey(cur.iss[sl][k],cur.text[sl]);if(!ALLOW.includes(key))ALLOW.push(key);LS.set('sgbc-allow',ALLOW);renderAll();renderEditor();toast(`'${key.split('|')[1]}'는 반 전체에서 괜찮은 것으로 봅니다.`);return}
+  if(al){const [sl,k]=al.dataset.allow.split(':').map(Number);const key=ikey(cur.iss[sl][k],cur.text[sl]);if(!ALLOW.includes(key))ALLOW.push(key);LS.set('sgbc-allow',ALLOW);renderAll();renderEditor();toast(`'${key.split('|')[1]}'는 ${W()}에서 괜찮은 것으로 봅니다.`);return}
   if(e.target.id==='unign'){Object.keys(S.ign).filter(k=>k.startsWith(st.id+'|'+a.k+'|')).forEach(k=>delete S.ign[k]);save();renderAll();renderEditor();return}
   const ins=e.target.closest('[data-ins]');
   if(ins){commitManual();const ta=$('#edit');const p=caret?caret[0]:ta.value.length,q=caret?caret[1]:p;ta.value=ta.value.slice(0,p)+ins.dataset.ins+ta.value.slice(q);ta.focus();ta.setSelectionRange(p+ins.dataset.ins.length,p+ins.dataset.ins.length);caret=[p+ins.dataset.ins.length,p+ins.dataset.ins.length];ta.dispatchEvent(new Event('input',{bubbles:true}));pushHist(st.recs[a.k],'평가어 넣기: '+ins.dataset.ins);save();return}
@@ -1173,6 +1193,7 @@ $('#tplCard').addEventListener('click',async()=>{
 });
 $('#tplSimple').addEventListener('click',()=>{
   if(!window.XLSX){toast('잠시 후 다시 눌러 주세요.');return}
+  if(MODE==='sub'){saveSeTable(true);return}
   const rows=[['번호','성명','영역','내용'],['예시1','홍길순','공통국어2 세특','(가상 예시 행입니다. 지우고 쓰세요) 문학 비평문 쓰기 활동에서 작품의 시대적 배경을 근거로 인물의 선택을 해석함.'],['예시2','홍길순','행동특성','(가상 예시 행입니다. 지우고 쓰세요) 학급 일에 책임감 있게 참여함.']];
   const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:6},{wch:10},{wch:18},{wch:90}];
   const guide=[['영역 칸에 쓸 수 있는 이름','한도(Byte)'],['자율·자치',1500],['동아리',1500],['진로',1500],['행동특성',900],['봉사 실적(한 줄에 실적 하나)',150],['개인별 세특',1500],['독서(공통)',1500],['독서(과목)',750],['출결 특기사항',1500],['그 밖의 과목명(예: 공통국어2 세특)',1500],[],['번호가 "예시"로 시작하는 행은 점검하지 않습니다.']];
@@ -1234,7 +1255,7 @@ async function ntplBuild(k){
 }
 $('#ntplBox').addEventListener('click',async e=>{const b=e.target.closest('[data-ntpl]');if(!b)return;const k=b.dataset.ntpl;
   if(!window.JSZip){toast('잠시 후 다시 눌러 주세요.');return}
-  try{if(k==='all'){const z=new JSZip();for(const kk of Object.keys(NEIS_TPL))z.file(`나이스_업로드양식_${NEIS_TPL[kk][0]}.xlsx`,await ntplBuild(kk));await saveFile('나이스_업로드양식_5종.zip',await z.generateAsync({type:'blob'}))}
+  try{if(k==='all'){const ks=MODE==='sub'?['se','club']:['auto','club','career','beh'];const z=new JSZip();for(const kk of ks)z.file(`나이스_업로드양식_${NEIS_TPL[kk][0]}.xlsx`,await ntplBuild(kk));await saveFile(`나이스_업로드양식_${ks.length}종.zip`,await z.generateAsync({type:'blob'}))}
     else await saveFile(`나이스_업로드양식_${NEIS_TPL[k][0]}.xlsx`,await ntplBuild(k))}
   catch(err){console.error(err);toast('양식을 만들지 못했습니다. 잠시 후 다시 해 주세요.')}});
 
@@ -1246,7 +1267,8 @@ function modal(html,cls){closeModal();const m=document.createElement('div');m.cl
   m.addEventListener('click',e=>{if(e.target.closest('[data-mclose]'))closeModal()});return m}
 function closeModal(){const m=$('#modal');if(m)m.remove()}
 function renderExport(){const sec=$('#export');if(!sec)return;sec.hidden=!S.students.length;
-  $('#cardBox').hidden=!(S.src!=='neis'&&S.areas.some(a=>CARD_KEYS.includes(a.k)));
+  $('#cardBox').hidden=!(MODE==='hr'&&S.src!=='neis'&&S.areas.some(a=>CARD_KEYS.includes(a.k)));
+  $('#seTblBtn').classList.toggle('pri',S.src!=='neis');
   $('#histDl2').disabled=!changedList().length}
 /* 받기 전 최종 확인 */
 function preflight(inScope){let ban=0,over=0,warn=0,empty=0,todo=0;const who=new Set();
@@ -1287,7 +1309,7 @@ function rpRender(){const f=$('#rpF').value,to=$('#rpT').value;RP=rpTargets(f);
   rpCount()}
 function rpCount(){const n=$$('#rpList [data-rp]:checked').length,go=$('#rpGo');go.disabled=!n||!$('#rpF').value;go.textContent=n?`선택한 ${n}칸 바꾸기`:'바꾸기';$('#rpAll').checked=!!n&&n===RP.length}
 function openReplace(f,to){commitManual();
-  modal(`<h3>반 전체에서 바꾸기</h3><p class="mute small" style="margin:0 0 10px">같은 말이 여러 학생 기록에 있을 때 한 번에 바꿉니다. 바꿀 칸만 체크하세요. 바꾼 내용은 학생마다 변경 기록에 남고, 고치기 판의 '원문으로 되돌리기'로 되돌릴 수 있습니다.</p>
+  modal(`<h3>${WL()}에서 바꾸기</h3><p class="mute small" style="margin:0 0 10px">같은 말이 여러 학생 기록에 있을 때 한 번에 바꿉니다. 바꿀 칸만 체크하세요. 바꾼 내용은 학생마다 변경 기록에 남고, 고치기 판의 '원문으로 되돌리기'로 되돌릴 수 있습니다.</p>
     <div class="rf"><label>찾을 말<input type="text" id="rpF" autocomplete="off"></label><label>바꿀 말<input type="text" id="rpT" placeholder="비우면 그 말을 지웁니다" autocomplete="off"></label></div>
     <label class="rpa"><input type="checkbox" id="rpAll" checked> 모두 선택</label><div class="rpl" id="rpList"></div>
     <div class="mbtn"><button class="btn" data-mclose>닫기</button><button class="btn pri" id="rpGo">바꾸기</button></div>`,'wide');
@@ -1297,7 +1319,7 @@ function openReplace(f,to){commitManual();
   $('#rpAll').addEventListener('change',e=>{$$('#rpList [data-rp]').forEach(c=>c.checked=e.target.checked);rpCount()});
   $('#rpGo').addEventListener('click',()=>{const f=$('#rpF').value,to=$('#rpT').value;if(!f)return;let cells=0,hits=0;
     $$('#rpList [data-rp]:checked').forEach(c=>{const x=RP[+c.dataset.rp];if(!x)return;const n=x.o.text.split(f).length-1;if(!n)return;
-      x.o.text=x.o.text.split(f).join(to);pushHist(x.o,`반 전체 바꾸기: ${f} → ${to||'(지움)'}`);cells++;hits+=n});
+      x.o.text=x.o.text.split(f).join(to);pushHist(x.o,`${W()} 바꾸기: ${f} → ${to||'(지움)'}`);cells++;hits+=n});
     closeModal();save();renderAll();if(S.sel)renderEditor();toast(`${cells}칸에서 ${hits}곳을 바꿨습니다.`)});
 }
 /* 작업 파일 저장·불러오기 */
@@ -1305,9 +1327,9 @@ const WK_APP='sgb-checker',canEnc=!!(window.crypto&&crypto.subtle);
 async function wkKey(pw,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 async function wkPack(pw){commitManual();save();
-  const data={work:LS.get('sgbc-work',null),orig:ORIG,neis:S.neis,ban:myBan,allow:ALLOW};
+  const data={work:LS.get(K('work'),null),orig:ORIG,neis:S.neis,ban:myBan,allow:ALLOW};
   const vm=document.querySelector('meta[name=version]');
-  const head={app:WK_APP,school:schoolName(),ver:vm?+vm.content:0,savedAt:Date.now(),students:S.students.length};
+  const head={app:WK_APP,mode:MODE,school:schoolName(),ver:vm?+vm.content:0,savedAt:Date.now(),students:S.students.length};
   if(!pw)return JSON.stringify(Object.assign(head,{enc:false,data}));
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
   const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},await wkKey(pw,salt),new TextEncoder().encode(JSON.stringify(data)));
@@ -1329,8 +1351,8 @@ function openSaveWork(){
     catch(e){toast('작업 파일을 만들지 못했습니다.')}};
 }
 function applyWork(o,d){
-  ORIG=d.orig||null;if(ORIG)LS.set('sgbc-orig',ORIG);else LS.del('sgbc-orig');
-  S.neis=d.neis||[];if(S.neis.length)LS.set('sgbc-neis',S.neis);else LS.del('sgbc-neis');
+  ORIG=d.orig||null;if(ORIG)LS.set(K('orig'),ORIG);else LS.del(K('orig'));
+  S.neis=d.neis||[];if(S.neis.length)LS.set(K('neis'),S.neis);else LS.del(K('neis'));
   myBan=d.ban||[];LS.set('sgbc-ban',myBan);$('#myBan').value=myBan.join(', ');
   ALLOW=d.allow||[];LS.set('sgbc-allow',ALLOW);
   const k=d.work||{};S.sel=null;closeEd();
@@ -1342,13 +1364,13 @@ async function loadWork(f){
   if(!o||o.app!==WK_APP||!o.data){toast('생기부 점검기 작업 파일이 아닙니다.');return}
   if(o.enc&&!canEnc){toast('이 브라우저에서는 암호를 건 작업 파일을 열 수 없습니다.');return}
   const real=S.students.length&&S.src!=='sample';
-  modal(`<h3>작업 파일 열기</h3><p style="margin:0"><b>${esc(o.school||'')}</b> · 학생 ${+o.students||0}명 · ${fmtT(o.savedAt)} 저장</p>
+  modal(`<h3>작업 파일 열기</h3><p style="margin:0"><b>${esc(o.school||'')}</b> · ${o.mode==='sub'?'교과용':'담임용'} · 학생 ${+o.students||0}명 · ${fmtT(o.savedAt)} 저장</p>
     ${real?'<p class="warnbox">불러오면 지금 이 브라우저의 작업은 불러온 작업으로 바뀝니다.</p>':''}
     ${o.enc?'<label class="f2">암호<input type="password" id="wkOpenPw" autocomplete="current-password"></label>':''}
     <div class="mbtn"><button class="btn" data-mclose>취소</button><button class="btn pri" id="wkOpenGo">불러오기</button></div>`);
   const pi=$('#wkOpenPw');(pi||$('#wkOpenGo')).focus();
   if(pi)pi.addEventListener('keydown',e=>{if(e.key==='Enter')$('#wkOpenGo').click()});
-  $('#wkOpenGo').onclick=async()=>{let d;try{d=await wkOpen(o,pi?pi.value:'')}catch(e){toast('암호가 맞지 않습니다.');return}closeModal();applyWork(o,d)};
+  $('#wkOpenGo').onclick=async()=>{let d;try{d=await wkOpen(o,pi?pi.value:'')}catch(e){toast('암호가 맞지 않습니다.');return}closeModal();if(o.mode&&o.mode!==MODE)setMode(o.mode,true);applyWork(o,d)};
 }
 /* 점검 결과 요약 인쇄 */
 const SUMCSS=`.sum{font-family:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;color:#111;font-size:12px;line-height:1.45}
@@ -1370,10 +1392,10 @@ function summaryMarkup(){
       return `<td>${t}${changed?'<span class="fx">고침</span>':''}</td>`}).join('');
     return `<tr><td>${esc(st.no)}</td><td class="l">${esc(st.name)}</td>${tds}<td>${dn}/${tot}</td></tr>`}).join('');
   return `<div class="sum"><h1>학교생활기록부 점검 결과 요약</h1>
-   <p class="meta">${esc(schoolName())} · ${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())} 기준 · 학생 ${S.students.length}명 · ${S.areas.map(a=>esc(a.name)).join(', ')}</p>
+   <p class="meta">${esc(schoolName())} · ${MODE==='sub'?'교과':'담임'} · ${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())}. ${p(d.getHours())}:${p(d.getMinutes())} 기준 · 학생 ${S.students.length}명 · ${S.areas.map(a=>esc(a.name)).join(', ')}</p>
    <div class="kp"><span>점검한 칸<b>${cells}</b></span><span>고친 칸<b>${chg}</b></span><span>금지 표현 남은 칸<b>${ban}</b></span><span>분량 초과 칸<b>${over}</b></span><span>확인 필요 칸<b>${warn}</b></span><span>미입력 칸<b>${empty}</b></span><span>검토 완료 칸<b>${done}</b></span></div>
    <table><thead><tr><th>번호</th><th>성명</th>${S.areas.map(a=>`<th>${esc(a.name)}</th>`).join('')}<th>검토 완료</th></tr></thead><tbody>${rows}</tbody></table>
-   <p class="note">금지·확인 건수는 자동 점검 결과입니다('이 칸에서만 숨기기', '반 전체에서 괜찮음'으로 처리한 항목은 빼고 셉니다). '고침'은 원문에서 고친 칸입니다. 최종 판단은 담당 교사가 합니다.</p>
+   <p class="note">금지·확인 건수는 자동 점검 결과입니다('이 칸에서만 숨기기', '${W()}에서 괜찮음'으로 처리한 항목은 빼고 셉니다). '고침'은 원문에서 고친 칸입니다. 최종 판단은 담당 교사가 합니다.</p>
    <div class="sign"><span>점검자</span><span>확인</span></div></div>`}
 function openSummary(){
   if(!S.students.length){toast('먼저 기록을 올려 주세요.');return}commitManual();const mk=summaryMarkup();
@@ -1392,6 +1414,63 @@ $('#nextFix').addEventListener('click',nextIssue);
 $('#saveWork').addEventListener('click',openSaveWork);
 $('#sumBtn').addEventListener('click',openSummary);
 [['st1',()=>$('#input').scrollIntoView({behavior:'smooth'})],['st2',()=>$('#results').scrollIntoView({behavior:'smooth'})],['st3',()=>{if(!S.students.length){toast('먼저 기록을 올려 주세요.');return}nextIssue()}],['st4',()=>{if(!S.students.length){toast('먼저 기록을 올려 주세요.');return}$('#export').scrollIntoView({behavior:'smooth'})}]].forEach(([id,fn])=>{const li=$('#'+id);li.tabIndex=0;li.setAttribute('role','button');li.addEventListener('click',fn);li.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})});
+
+/* ---------- 담임용·교과용 ---------- */
+const SAMPLE_SUB=[
+ ['1-3','김하늘',"'노인과 바다'를 읽고 작품 속 인물의 선택을 시대적 배경과 관련지어 해석하는 비평문을 작성함. 모둠 토의에서 상대의 해석을 근거와 함께 정리해 주며 토의의 흐름을 이끄는 모습이 인상적임. 교내 독서 감상문 대회에 참가하여 우수상을 받음."],
+ ['1-8','이서윤',"문학 비평문 쓰기 활동(2026.9.3)에서 『동백꽃』의 해학적 표현을 찾아 인물 관계를 분석함. 방과후 문학 수업에서 배운 개념을 활용하여 서술 시점의 효과를 설명하는 논리적인 글쓰기가 돋보임."],
+ ['2-5','박지민',"'노인과 바다'를 읽고 작품 속 인물의 선택을 시대적 배경과 관련지어 해석하는 비평문을 작성함. 모둠 토의에서 상대의 해석을 근거와 함께 정리해 주며 토의의 흐름을 이끄는 모습이 돋보임. 발표를 통해 문학의 가치를 깨달았다."],
+ ['2-11','최유나',"매체 자료의 신뢰성을 평가하는 활동에서 기사 두 편의 출처와 근거를 비교하여 표로 정리하고, 한빛대학교 교수의 칼럼을 인용하여 주장을 보완함. 자료를 비판적으로 읽는 태도가 뛰어남."],
+ ['3-2','정다은',"현대시 감상 활동에서 시어의 함축적 의미를 찾아 모둠원과 공유하고, 시의 정서를 살린 낭송 영상을 기획하여 제작함. 표현 방식에 대한 질문을 스스로 만들어 탐구하는 주도적인 학습 태도가 우수함."]];
+function loadSampleSub(){const a=areaOf('공통국어2 세특');S.areas=[a];S.src='sample';S.ign={};S.done={};S.cls='';
+  S.students=SAMPLE_SUB.map(([no,name,t],i)=>({id:'t'+i,no,name,hope:'',recs:{[a.k]:{text:t,orig:t}},vol:[]}))}
+function applyModeUI(){document.body.dataset.mode=MODE;
+  $$('.modesw [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===MODE));
+  $$('.wholeS').forEach(e=>e.textContent=W());$('#rpOpen').textContent=WL()+'에서 바꾸기';$('[data-ntpl="all"]').textContent=(MODE==='sub'?'2종':'4종')+' 모두(zip)';
+  const pa=$('#pasteArea');if(pa)pa.value=MODE==='sub'?'과목 세특':'자율·자치'}
+function setMode(m,quiet){
+  if(m!==MODE){commitManual();closeEd();closeModal();
+    MODE=m;LS.set('sgbc-mode',m);
+    ORIG=LS.get(K('orig'),null);S.neis=LS.get(K('neis'),[]);
+    Object.assign(S,{sel:null,filter:'all',cls:'',ign:{},done:{}});
+    if(!restore()){if(m==='sub')loadSampleSub();else loadSample()}}
+  else LS.set('sgbc-mode',m);
+  applyModeUI();renderAll();
+  if(!quiet)toast(m==='sub'?'교과 선생님용입니다. 맡은 여러 반의 과목 세특을 점검합니다.':'담임 선생님용입니다. 우리 반 창체·행특·봉사를 점검합니다.')}
+function chooseMode(){
+  modal(`<h3>어떤 기록을 점검하시나요?</h3><p class="mute" style="margin:0">고른 대로 화면과 양식이 맞춰집니다. 맨 위에서 언제든 바꿀 수 있고, 두 쪽 작업은 따로 저장됩니다.</p>
+    <div class="mchoose"><button class="btn xl" data-pick="hr"><b>담임 선생님</b><small>우리 반 자율·자치, 동아리, 봉사, 진로, 행동특성 · 개인카드</small></button><button class="btn xl" data-pick="sub"><b>교과 선생님</b><small>맡은 여러 반의 과목 세특 · 동아리 · 세특 정리표</small></button></div>`);
+  $$('[data-pick]').forEach(b=>b.onclick=()=>{closeModal();setMode(b.dataset.pick)})}
+function suggestMode(keys,go){
+  const se=keys.length&&keys.every(k=>String(k).startsWith('se:')),hr=keys.some(k=>['auto','career','beh','vol'].includes(k));
+  const want=se?'sub':hr?'hr':null;if(!want||want===MODE){go();return}
+  const nm=want==='sub'?'교과 선생님용':'담임 선생님용';
+  modal(`<h3>${nm} 기록입니다</h3><p style="margin:0">${want==='sub'?'과목 세특은 교과 선생님용에서 여러 반을 함께 보고, 세특 정리표로 받을 수 있습니다.':'자율·자치, 진로, 행동특성, 봉사 기록은 담임 선생님용에서 개인카드와 함께 다룹니다.'}</p>
+    <p class="mute small">바꿔도 지금 화면의 작업은 따로 저장되어 있어, 다시 돌아오면 이어서 할 수 있습니다.</p>
+    <div class="mbtn"><button class="btn" id="smStay">지금 화면에서 열기</button><button class="btn pri" id="smGo">${nm}으로 열기</button></div>`);
+  $('#smStay').onclick=()=>{closeModal();go()};$('#smGo').onclick=()=>{closeModal();setMode(want,true);go();toast(`${nm}으로 바꿔 열었습니다.`)}}
+function renderCls(){const box=$('#clsf');if(!box)return;const cnt=new Map();S.students.forEach(st=>{const c=clsOf(st);if(c)cnt.set(c,(cnt.get(c)||0)+1)});
+  if(cnt.size<2){box.hidden=true;box.innerHTML='';if(S.cls){S.cls=''}return}
+  if(S.cls&&!cnt.has(S.cls))S.cls='';box.hidden=false;
+  const cs=[...cnt.keys()].sort((a,b)=>a-b);
+  box.innerHTML=`<span class="mute small">반별 보기</span><button data-cls="" aria-pressed="${!S.cls}">전체<small>${S.students.length}명</small></button>`+cs.map(c=>`<button data-cls="${esc(c)}" aria-pressed="${S.cls===c}">${esc(c)}반<small>${cnt.get(c)}명</small></button>`).join('')}
+function seRows(){
+  const rows=[['반','번호','성명','과목','내용','Byte','한도']];
+  for(const st of S.students)for(const a of S.areas){if(a.vol)continue;const r=st.recs[a.k];if(!r)continue;
+    const m=String(st.no).match(/^(\d+)-(\d+)$/);rows.push([m?+m[1]:'',m?+m[2]:st.no,st.name,a.name,r.text||'',byteOf(r.text||''),a.max])}
+  return rows}
+function saveSeTable(blank){if(!window.XLSX){toast('잠시 후 다시 눌러 주세요.');return}
+  commitManual();
+  const rows=blank?[['반','번호','성명','과목','내용'],['1','예시1','홍길순','공통국어2 세특','(가상 예시 행입니다. 지우고 쓰세요) 문학 비평문 쓰기 활동에서 작품의 시대적 배경을 근거로 인물의 선택을 해석함.']]:seRows();
+  if(!blank&&rows.length<2){toast('담을 기록이 없습니다.');return}
+  const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:5},{wch:6},{wch:9},{wch:16},{wch:90},{wch:7},{wch:7}];
+  const guide=[['세특 정리표 안내'],['반·번호·성명·과목·내용 칸을 그대로 두고 내용만 고쳐서 점검기에 다시 올리면 이어서 점검합니다.'],['과목 칸에는 "공통국어2 세특"처럼 과목명을 씁니다. 동아리 기록은 "동아리"라고 씁니다.'],['한도 칸이 있으면 그 과목의 Byte 한도로 읽습니다(학기 합산 과목은 1학기 사용량을 뺀 값).'],['이 파일은 나이스에 바로 올릴 수 없습니다. 나이스 양식으로 작업했다면 점검기에서 받은 수정본이 최종본입니다.'],['번호가 "예시"로 시작하는 줄은 점검하지 않습니다. 학생 정보가 들어 있으니 다 쓰면 지워 주세요.']];
+  const wg=XLSX.utils.aoa_to_sheet(guide);wg['!cols']=[{wch:100}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'세특 정리표');XLSX.utils.book_append_sheet(wb,wg,'안내');
+  saveFile(blank?'세특_정리표_양식.xlsx':`세특_정리표_${stamp()}.xlsx`,XLSX.write(wb,{bookType:'xlsx',type:'array'}))}
+$$('.modesw [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('#clsf').addEventListener('click',e=>{const b=e.target.closest('[data-cls]');if(!b)return;S.cls=b.dataset.cls;renderAll()});
+$('#seTblBtn').addEventListener('click',()=>saveSeTable(false));
 /* ---------- 나이스·변경 기록 이벤트 ---------- */
 $('#neisPanel').addEventListener('click',e=>{const b=e.target.closest('[data-neis]');if(b){neisDownload([b.dataset.neis]);return}if(e.target.closest('#neisAll'))neisDownload(S.neis.map(f=>f.id))});
 $('#histList').addEventListener('click',e=>{const L=changedList();
@@ -1412,8 +1491,10 @@ const gColor={'학교 금지어':'var(--red)','기재 불가':'var(--red)','봉�
 const extra={'봉사 실적':['정성적 평가 표현(성실히, 적극적으로 등) — p.86','단순 기부는 실적 불인정 — p.87','실적별 50자(150Byte) 이내 — p.208'],'교사 평가':['평가 표현이 없으면 알림(학교 원칙: 3~4곳)','한 기록 안에서 같은 평가어 반복','반 학생 40% 이상이 쓰는 평가어는 바꿔 쓸 말 추천'],'분량':['영역별 한도 초과 — p.208','가용 Byte 95% 미만이면 "더 쓸 수 있음"(학교 원칙)','미입력 — 모든 학생 입력 원칙, p.82']};
 $('#ruleList').innerHTML=groups.map(g=>`<div class="rc"><h3><i style="background:${gColor[g]}"></i>${esc(g)}</h3><ul>${(extra[g]||R.filter(r=>r.g===g).map(r=>`${r.msg} — ${r.why}${r.p?` (${r.p})`:''}`)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('');
 
-if(!restore())loadSample();
+applyModeUI();
+if(!restore()){if(MODE==='sub')loadSampleSub();else loadSample()}
 renderAll();
+if(MODE_FIRST){const old=LS.get('sgbc-work',null);LS.set('sgbc-mode',MODE);if(!(old&&old.src&&old.src!=='sample'))chooseMode()}
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
