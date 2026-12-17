@@ -109,8 +109,8 @@ input[type=range]{width:100%;accent-color:var(--blue)}
         <label class="drop" id="drop">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
           <strong>엑셀 파일을 끌어 놓거나 눌러서 고르세요</strong>
-          <span class="mute small">개인카드 양식은 학생별 최종 문안(자율·동아리·봉사·진로·행특)을 그대로 읽습니다.<br>간단 양식(번호·성명·영역·내용)이나 CSV도 됩니다.</span>
-          <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+          <span class="mute small"><b>나이스 업로드 양식</b>(자율·동아리·진로·행특·과목 세특)은 여러 파일을 한꺼번에 올리면 한 표로 모아 점검하고, 고친 뒤 나이스에 바로 올릴 수정본을 받을 수 있습니다.<br>개인카드 양식, 간단 양식(번호·성명·영역·내용), CSV도 됩니다.</span>
+          <input type="file" id="file" accept=".xlsx,.xls,.csv" multiple hidden>
         </label>
       </div>
       <div class="pane" id="pPaste">
@@ -145,6 +145,7 @@ input[type=range]{width:100%;accent-color:var(--blue)}
         <div class="row"><input type="text" id="myBan" placeholder="쉼표로 구분" style="flex:1"><button class="btn sm" id="myBanGo">적용</button></div>
         <label>괜찮다고 정한 표현</label>
         <div class="alts" id="allowList" style="margin-top:0"></div>
+        <div id="limitBox"></div>
         <div class="hint">고치기 판에서 '반 전체에서 괜찮음'을 누른 표현입니다. ×를 누르면 다시 점검합니다.</div>
       </div>
     </div>
@@ -190,6 +191,7 @@ table.mx{border-collapse:collapse;width:100%;min-width:760px}
   <div class="flt" id="flt"></div>
   <div class="tbl"><table class="mx" id="mx"></table></div>
   <div class="legend"><span><i style="background:var(--red)">✕</i>금지 표현·분량 초과</span><span><i style="background:var(--amber)">!</i>확인 필요·미입력</span><span><i style="background:var(--green)">✓</i>적정</span><span>막대 = 가용 Byte 대비 분량</span><span>위 숫자 상자를 누르면 그 칸만 보입니다</span></div>
+  <div class="neis" id="neisPanel" hidden></div>
 </div></section>
 
 <style>
@@ -284,6 +286,11 @@ textarea.edit:focus{border-color:var(--blue)}
 .rc h3 i{width:12px;height:12px;border-radius:3px;flex:none}
 .rc ul{margin:8px 0 0;padding-left:18px;font-size:14.5px}.rc li{margin:3px 0}
 </style>
+<section class="sec res" id="histSec" hidden><div class="wrap">
+  <div class="sech" style="justify-content:space-between"><div class="row"><h2>변경 기록</h2><span class="mute" id="histCount"></span></div><button class="btn" id="histDl">변경 기록 엑셀 받기</button></div>
+  <p class="mute small" style="margin:-6px 0 12px">원문은 그대로 보관되고, 고칠 때마다 시각과 고친 방법(직접 수정·자동 바꾸기·대체어·되돌리기)이 남습니다. 이 기록도 이 브라우저에만 저장되며 '기록 지우기'를 누르면 함께 지워집니다.</p>
+  <div id="histList"></div>
+</div></section>
 <section class="sec rules"><div class="wrap">
   <details><summary>점검 규칙과 근거 보기</summary>
     <p class="mute small" style="margin:0 20px 12px">근거: 2026학년도 학교생활기록부 기재요령(고등학교) 쪽수와 정화여고 자체 주의사항. Byte는 한글 3, 영문·숫자·공백·엔터 1로 계산합니다(개인카드 엑셀 수식과 같음). 공통국어1·2처럼 학기를 합산하는 항목은 1학기 사용량을 빼고 보세요. 자동 점검은 놓치거나 잘못 표시할 수 있으니 최종 입력 전 반드시 직접 확인해 주세요.</p>
@@ -292,6 +299,28 @@ textarea.edit:focus{border-color:var(--blue)}
 </div></section>
 <footer class="ft"><div class="wrap"><p><b class="maker">만든이 김태형</b> · 정화여자고등학교 1학년 학교생활기록부 업무 담당 · 근거: 2026학년도 학교생활기록부 기재요령(고등학교)과 학교 자체 주의사항</p><p>올린 기록은 이 브라우저 안에서만 점검되며 서버로 전송되거나 저장되지 않습니다. 작업 내용은 이어서 할 수 있도록 이 브라우저에만 남으니, 점검을 마치면 '이 브라우저에서 기록 지우기'를 눌러 주세요. 자동 점검은 보조 도구이므로 최종 입력 전 반드시 직접 확인해 주세요.</p></div></footer>
 <style>.ft{padding:24px 0 40px;font-size:13.5px;color:var(--mute)}.ft p{margin:4px 0}.ft .maker{color:var(--ink);font-weight:700}</style>
+<style>
+.neis{margin-top:18px;background:var(--card);border:1.5px solid var(--blue);border-radius:16px;padding:16px 18px}
+.neis .nh{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.nl{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.nl li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr) auto;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px}
+@media(max-width:700px){.nl li{grid-template-columns:minmax(0,1fr)}}
+.nm2{display:grid}.nm2 span{overflow-wrap:anywhere}.ns{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}.ns .chg{color:var(--blue);font-weight:700}.ns .bad{color:var(--red);font-weight:700}
+del{background:light-dark(#fde2e1,#4a1d1b);color:light-dark(#9b1c14,#ffb4ad);text-decoration:line-through;border-radius:3px}
+ins{background:light-dark(#d7f5e3,#123824);color:light-dark(#05603a,#7ee2a8);text-decoration:none;border-radius:3px}
+.diff{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px;line-height:1.85;white-space:pre-wrap;font-size:15.5px}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--soft);border-radius:10px;margin-bottom:8px;flex-wrap:wrap}
+.seg button{min-height:34px;border:0;border-radius:8px;background:transparent;font-weight:700;font-size:14px;color:var(--mute);padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.hrec{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:8px}
+.hrec summary{cursor:pointer;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 16px;min-height:50px;flex-wrap:wrap}
+.hrec .hm{font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.hb{padding:0 16px 16px}.hl{margin:4px 0 0;padding-left:20px;font-size:14px}.hl li{margin:2px 0}.ht{font-variant-numeric:tabular-nums;color:var(--mute)}
+.logi{border-left:3px solid var(--line);padding:4px 0 8px 12px;margin-bottom:6px}.logi .lh{font-size:13.5px;color:var(--mute);margin-bottom:2px}
+.arow{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;margin:6px 0}.arow .aw{font-weight:800;min-width:6em;padding-top:7px}.arow .aw small{color:var(--mute);font-weight:500}
+.iss .alts{margin-top:6px}
+.lim{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.lim input{width:110px;min-height:40px;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;font-size:16px;background:var(--card)}
+</style>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -410,7 +439,7 @@ function issuesFor(st,a,t,slot){const ig=S.ign[st.id+'|'+a.k+'|'+slot]||[];retur
 const worst=iss=>iss.some(i=>i.lv==='ban')?'ban':iss.some(i=>i.lv==='warn')?'warn':'ok';
 
 /* ---------- 상태 ---------- */
-const S={students:[],areas:[],src:'',sim:12,fill:true,sel:null,filter:'all',ign:{},done:{}};
+const S={students:[],areas:[],src:'',sim:12,fill:true,sel:null,filter:'all',ign:{},done:{},view:'check',neis:[]};
 const SAMPLE=[
  {no:1,name:'김하늘',hope:'교육',recs:{
   auto:'학급 규칙 만들기 활동(2026.3.13)에서 모둠원의 의견을 항목별로 정리하여 학급 규칙 초안을 제안함. 학교폭력예방교육(2026.05.22.)의 역할극에서 방관자 역할을 맡아 개입 방법을 구체적으로 시연하는 모습이 인상적임. 학급회의를 통해 친구들의 의견을 존중하는 태도의 필요성을 느낌.',
@@ -445,7 +474,7 @@ function save(){LS.set('sgbc-work',{savedAt:Date.now(),students:S.students,areas
 function restore(){const d=LS.get('sgbc-work',null);if(d&&d.students&&d.students.length){Object.assign(S,{students:d.students,areas:d.areas,src:d.src,ign:d.ign||{},done:d.done||{}});return true}return false}
 
 /* ---------- 불러오기 ---------- */
-function setData(students,areas,src){if(src!=='card'){ORIG=null;LS.del('sgbc-orig')}Object.assign(S,{students,areas,src,sel:null,filter:'all',ign:{},done:{}});closeEd();save();renderAll();$('#results').scrollIntoView({behavior:'smooth'});toast(`학생 ${students.length}명의 기록을 불러왔습니다.`)}
+function setData(students,areas,src){if(src!=='card'){ORIG=null;LS.del('sgbc-orig')}if(src!=='neis'){S.neis=[];LS.del('sgbc-neis')}Object.assign(S,{students,areas,src,sel:null,filter:'all',ign:{},done:{}});closeEd();save();renderAll();$('#results').scrollIntoView({behavior:'smooth'});toast(`학생 ${students.length}명의 기록을 불러왔습니다.`)}
 function cellStr(ws,addr){const c=ws&&ws[addr];if(!c)return'';const v=c.w!==undefined&&c.t!=='n'?c.w:c.v;return v==null?'':String(v).replace(/\r\n?/g,'\n').trim()}
 function readCard(wb){
   const sheets=wb.SheetNames.filter(n=>/^\d+번$/.test(n)).sort((a,b)=>parseInt(a)-parseInt(b));
@@ -481,11 +510,11 @@ function fromRows(rows,fallbackArea){
   const ord=[...areas.values()].sort((x,y)=>(AREA_DEF.indexOf(x)+99)%99-(AREA_DEF.indexOf(y)+99)%99);
   return {students:[...map.values()],areas:ord};
 }
-async function handleFile(f){
+async function handleFile(f,pre){
   if(!f)return;
   if(!window.XLSX){toast('엑셀 읽기 도구를 불러오는 중입니다. 잠시 후 다시 해 주세요.');return}
   try{
-    const buf=await f.arrayBuffer();const wb=XLSX.read(buf.slice(0),{type:'array'});
+    const buf=pre||await f.arrayBuffer();const wb=XLSX.read(buf.slice(0),{type:'array'});
     if(wb.SheetNames.some(n=>/^\d+번$/.test(n))){
       const st=readCard(wb);if(!st.length){toast('개인카드에 입력된 학생 기록이 아직 없습니다.');return}
       ORIG={b64:bufToB64(buf),name:f.name};LS.set('sgbc-orig',ORIG);
@@ -499,6 +528,15 @@ async function handleFile(f){
   }catch(e){toast('파일을 읽지 못했습니다. .xlsx 또는 .csv인지 확인해 주세요.')}
 }
 
+async function handleFiles(list){
+  const files=[...list].filter(Boolean);if(!files.length)return;
+  if(!window.XLSX||!window.JSZip){toast('엑셀 읽기 도구를 불러오는 중입니다. 잠시 후 다시 해 주세요.');return}
+  const neis=[];let other=null,otherBuf=null;
+  for(const f of files){const buf=await f.arrayBuffer();let n=null;if(/\.xlsx$/i.test(f.name))n=await readNeisFile(f,buf);if(n)neis.push(n);else if(!other){other=f;otherBuf=buf}}
+  if(neis.length){importNeis(neis);if(other)setTimeout(()=>toast('나이스 양식이 아닌 파일은 건너뛰었습니다. 그 파일은 따로 올려 주세요.'),2800);return}
+  if(files.length>1)toast('여러 파일은 나이스 양식일 때만 한꺼번에 올릴 수 있습니다. 첫 파일만 읽습니다.');
+  return handleFile(other,otherBuf);
+}
 /* ---------- 유사도 ---------- */
 function normIdx(t){const s=[],idx=[];for(let i=0;i<t.length;i++){if(/[가-힣A-Za-z0-9]/.test(t[i])){s.push(t[i]);idx.push(i)}}return{s:s.join(''),idx}}
 function grams(n){const m=new Map();for(let i=0;i+8<=n.s.length;i++){const g=n.s.substr(i,8);if(!m.has(g))m.set(g,[]);m.get(g).push(i)}return m}
@@ -531,6 +569,7 @@ function altsFor(type,exclude,use,n){return EV_ALL.filter(x=>x.t===type&&!exclud
 
 /* ---------- 그리기 ---------- */
 function recInfo(st,a){
+  if(!a.vol&&!st.recs[a.k])return{iss:[],b:0,empty:true,absent:true};
   if(a.vol){const items=st.vol||[];if(!items.length)return{iss:check('',a,st),b:0,empty:true};
     const per=items.map((v,j)=>issuesFor(st,a,v.text,j));return{iss:per.flat(),b:Math.max(...items.map(v=>byteOf(v.text))),per}}
   const t=(st.recs[a.k]||{}).text||'';return{iss:issuesFor(st,a,t,0),b:byteOf(t),empty:!t.trim()}
@@ -540,7 +579,7 @@ function cellMatch(info,f,a,key){
   if(f==='ban')return info.iss.some(i=>i.lv==='ban');
   if(f==='warn')return info.iss.some(i=>i.lv==='warn');
   if(f==='over')return info.iss.some(i=>i.msg==='분량 초과');
-  if(f==='empty')return info.empty&&!a.vol;
+  if(f==='empty')return info.empty&&!a.vol&&!info.absent;
   if(f==='todo')return !S.done[key]&&info.iss.some(i=>i.lv!=='info');
   return true;
 }
@@ -557,23 +596,24 @@ function renderAll(){
     const tds=S.areas.map(a=>{
       const key=st.id+'|'+a.k,info=recInfo(st,a),iss=info.iss;
       const cb=iss.filter(i=>i.lv==='ban').length,cw=iss.filter(i=>i.lv==='warn').length;nb+=cb;nw+=cw;total++;
-      if(iss.some(i=>i.msg==='분량 초과'))over++;if(info.empty&&!a.vol)empty++;
+      if(iss.some(i=>i.msg==='분량 초과'))over++;if(info.empty&&!a.vol&&!info.absent)empty++;
       if(!S.done[key]&&(cb||cw))todo++;
-      const cls=info.empty?(a.vol?'none':'warn'):worst(iss);
+      const cls=info.absent?'none':info.empty?(a.vol?'none':'warn'):worst(iss);
       const ic={ban:'✕',warn:'!',ok:'✓',none:'–'}[cls];
-      const lv=info.empty?(a.vol?'실적 없음':'미입력'):cb?`금지 ${cb}${cw?` · 확인 ${cw}`:''}`:cw?`확인 ${cw}`:'적정';
+      const lv=info.absent?'해당 없음':info.empty?(a.vol?'실적 없음':'미입력'):cb?`금지 ${cb}${cw?` · 확인 ${cw}`:''}`:cw?`확인 ${cw}`:'적정';
       const pc=a.vol?0:Math.min(100,Math.round(info.b/a.max*100));
       const by=info.empty?'':a.vol?`${st.vol.length}건 · 최대 ${info.b}B`:`${info.b.toLocaleString()}B · ${pc}%`;
       const hit=cellMatch(info,S.filter,a,key);if(hit)rowHit=true;
       const sel=S.sel&&S.sel.id===st.id&&S.sel.k===a.k?' sel':'';
-      return `<td><button class="cell ${cls}${sel}${hit?'':' dim'}" data-id="${esc(st.id)}" data-k="${esc(a.k)}" aria-label="${esc(st.name)} ${esc(a.name)}: ${esc(lv)}"><span class="ic" aria-hidden="true">${ic}</span><span class="lv">${esc(lv)}</span><span class="by">${esc(by)}</span>${a.vol?'':`<span class="bar"><i style="width:${pc}%"></i></span>`}${S.done[key]?'<span class="done">검토 완료</span>':''}</button></td>`}).join('');
+      return `<td><button class="cell ${cls}${sel}${hit?'':' dim'}" data-id="${esc(st.id)}" data-k="${esc(a.k)}"${info.absent?' data-absent="1"':''} aria-label="${esc(st.name)} ${esc(a.name)}: ${esc(lv)}"><span class="ic" aria-hidden="true">${ic}</span><span class="lv">${esc(lv)}</span><span class="by">${esc(by)}</span>${a.vol||info.absent?'':`<span class="bar"><i style="width:${pc}%"></i></span>`}${S.done[key]?'<span class="done">검토 완료</span>':''}</button></td>`}).join('');
     if(rowHit)tb.push(`<tr><td class="no">${esc(st.no)}</td><td class="nm">${esc(st.name)}</td>${tds}</tr>`);
   }
   $('#mx').innerHTML=S.students.length?head+'<tbody>'+(tb.join('')||`<tr><td colspan="${S.areas.length+2}"><div class="empty">이 조건에 맞는 칸이 없습니다.</div></td></tr>`)+'</tbody>':'<tbody><tr><td><div class="empty">아직 불러온 기록이 없습니다. 위에서 파일을 올리거나 붙여 넣어 주세요.</div></td></tr></tbody>';
   const pairs=simPairs();
   const F=[['all','bl',S.students.length,'전체 학생'],['ban','r',nb,'금지 표현·초과'],['warn','a',nw,'확인 필요'],['over','r',over,'분량 초과 칸'],['empty','a',empty,'미입력 칸'],['todo','bl',todo,'검토할 칸']];
   $('#flt').innerHTML=F.map(([k,c,n,l])=>`<button class="f ${c}" data-f="${k}" aria-pressed="${S.filter===k}"><b>${n}</b><span>${l}</span></button>`).join('');
-  renderSim(pairs);renderEval();renderAllow();setStation();
+  renderSim(pairs);renderEval();renderAllow();renderNeis();renderHist();renderLimits();setStation();
+  {const cb=$('#cardBtn');if(cb)cb.style.display=S.src==='neis'?'none':''}
 }
 function renderAllow(){$('#allowList').innerHTML=ALLOW.length?ALLOW.map((k,i)=>{const [m,w]=k.split('|');return `<button class="alt" data-unallow="${i}" title="다시 점검하기">${esc(w)}<small>${esc(m)} ×</small></button>`}).join(''):'<span class="mute small">아직 없습니다.</span>'}
 function setStation(){const n=S.sel?3:S.students.length?2:1;['st1','st2','st3','st4'].forEach((id,i)=>$('#'+id).classList.toggle('on',i<n))}
@@ -594,20 +634,20 @@ function hl(t,iss){
   return o+esc(t.slice(p));
 }
 const LV=[['ban','금지','✕','var(--red)'],['warn','확인 필요','!','var(--amber)'],['info','참고','i','var(--blue)']];
-function issHTML(iss,t,slot){
+function issHTML(iss,t,slot,alt){
   if(!iss.length)return '<div class="okmsg">✓ 찾은 문제가 없습니다.</div>';
   return LV.map(([lv,name,ic,col])=>{const L=iss.filter(i=>i.lv===lv).sort((a,b)=>a.s-b.s);if(!L.length)return'';
-    return `<div class="ig"><h4><i style="background:${col}">${ic}</i>${name} ${L.length}</h4><ul class="iss">${L.map(i=>{const k=iss.indexOf(i);return `<li class="${lv}"><div class="t">${esc(i.msg)}${i.s>=0?`<button class="q" data-go="${slot}:${i.s}:${i.e}" title="문안에서 찾기">${esc(t.slice(i.s,i.e))}</button>`:''}</div><div class="w">${esc(i.why)}${i.p?` (${esc(i.p)})`:''}</div><div class="row">${i.fix!==undefined?`<button class="btn sm" data-fix="${slot}:${k}">${esc(i.fl||'바꾸기')}</button>`:''}${lv!=='info'||i.g==='교사 평가'?`<button class="btn sm ghost" data-ign="${slot}:${k}">이 칸에서만 숨기기</button>`:''}${lv!=='info'&&i.s>=0?`<button class="btn sm ghost" data-allow="${slot}:${k}">반 전체에서 괜찮음</button>`:''}</div></li>`}).join('')}</ul></div>`}).join('');
+    return `<div class="ig"><h4><i style="background:${col}">${ic}</i>${name} ${L.length}</h4><ul class="iss">${L.map(i=>{const k=iss.indexOf(i);return `<li class="${lv}"><div class="t">${esc(i.msg)}${i.s>=0?`<button class="q" data-go="${slot}:${i.s}:${i.e}" title="문안에서 찾기">${esc(t.slice(i.s,i.e))}</button>`:''}</div><div class="w">${esc(i.why)}${i.p?` (${esc(i.p)})`:''}</div>${alt&&i.s>=0?(()=>{const h=altAt(t,i.s,i.e);return h?`<div class="alts"><span class="mute small">바꿔 쓰기</span>${altChips(h.xi,h.m,t,h.m.index)}</div>`:''})():''}<div class="row">${i.fix!==undefined?`<button class="btn sm" data-fix="${slot}:${k}">${esc(i.fl||'바꾸기')}</button>`:''}${lv!=='info'||i.g==='교사 평가'?`<button class="btn sm ghost" data-ign="${slot}:${k}">이 칸에서만 숨기기</button>`:''}${lv!=='info'&&i.s>=0?`<button class="btn sm ghost" data-allow="${slot}:${k}">반 전체에서 괜찮음</button>`:''}</div></li>`}).join('')}</ul></div>`}).join('');
 }
 let cur={iss:[],text:[]},caret=null;
 function openEd(){$('#drawer').classList.add('on');document.body.style.overflow='hidden'}
-function closeEd(){$('#drawer').classList.remove('on');document.body.style.overflow='';if(S.sel){S.sel=null;renderAll()}}
+function closeEd(){commitManual();$('#drawer').classList.remove('on');document.body.style.overflow='';if(S.sel){S.sel=null;renderAll()}}
 function renderEditor(){
   if(!S.sel){closeEd();return}
   const st=S.students.find(s=>s.id===S.sel.id),a=S.areas.find(x=>x.k===S.sel.k);if(!st||!a){closeEd();return}
   openEd();const key=st.id+'|'+a.k;
   $('#edTitle').textContent=`${st.no}번 ${st.name} · ${a.name}`;
-  $('#edSub').textContent=a.vol?'봉사 실적은 실적별 150Byte, 객관적 내용·제목만 씁니다.':(a.k==='career'&&st.hope?`희망분야: ${st.hope} · `:'')+'고친 내용은 바로 다시 점검되고 이 브라우저에 저장됩니다.';
+  $('#edSub').textContent=a.vol?'봉사 실적은 실적별 150Byte, 객관적 내용·제목만 씁니다.':(a.k==='career'&&st.hope?`희망분야: ${st.hope} · `:'')+(st.recs[a.k]&&st.recs[a.k].src?'나이스 양식에서 읽은 기록입니다. ':'')+'고친 내용은 바로 다시 점검되고 이 브라우저에 저장됩니다.';
   $('#doneChk').checked=!!S.done[key];
   const ign=Object.keys(S.ign).filter(k=>k.startsWith(key+'|')).reduce((n,k)=>n+S.ign[k].length,0);
   const ignBtn=ign?`<p class="small mute" style="margin-top:12px">숨긴 항목 ${ign}개 · <button class="btn sm ghost" id="unign">다시 보이기</button></p>`:'';
@@ -617,18 +657,24 @@ function renderEditor(){
   }
   caret=null;const r=st.recs[a.k]||(st.recs[a.k]={text:'',orig:''});
   $('#edBody').innerHTML=`<div class="meter" id="meter"><i></i></div><div class="mline"><span id="mtx"></span><span>세로선 = 95% 목표</span></div>
-   <div class="eg"><div><p class="lbl">점검 결과 (칠한 곳을 누르면 아래 칸에서 선택됩니다)</p><div class="prev" id="prev"></div>
+   <div class="eg"><div><div class="seg" role="group" aria-label="보기"><button data-view="check" aria-pressed="${S.view==='check'}">점검 결과</button><button data-view="diff" aria-pressed="${S.view==='diff'}">원문과 비교</button><button data-view="log" aria-pressed="${S.view==='log'}">수정 이력 ${(r.hist||[]).length}</button></div><div class="prev" id="prev"></div>
      <p class="lbl" style="margin-top:14px">여기서 고치세요</p><textarea class="edit" id="edit" aria-label="문안 고치기">${esc(r.text)}</textarea>
-     <div class="row" style="margin-top:8px"><button class="btn sm" id="copyOne">문안 복사</button><button class="btn sm" id="revert">처음 문안으로</button></div></div>
-   <div><div id="issPane"></div>${ignBtn}<div class="rec" id="recPane"></div></div></div>`;
+     <div class="row" style="margin-top:8px"><button class="btn sm" id="copyOne">문안 복사</button><button class="btn sm" id="revert">원문으로 되돌리기</button></div></div>
+   <div><div id="issPane"></div>${ignBtn}<div class="rec" id="altPane"></div><div class="rec" id="recPane"></div></div></div>`;
   refreshText(st,a);
 }
 function refreshText(st,a){
   const t=st.recs[a.k].text,iss=issuesFor(st,a,t,0),b=byteOf(t),pc=b/a.max;cur={iss:[iss],text:[t]};
   const m=$('#meter');m.className='meter '+(b>a.max?'over':pc<.95?'low':'');m.firstChild.style.width=Math.min(100,pc*100)+'%';
   $('#mtx').innerHTML=`<b>${b.toLocaleString()}</b> / ${a.max.toLocaleString()}Byte (${Math.round(pc*100)}%) · 공백 포함 ${[...t].length}자`;
-  $('#prev').innerHTML=t?hl(t,iss):'<span class="mute">비어 있음</span>';
-  $('#issPane').innerHTML=issHTML(iss,t,0);
+  const r0=st.recs[a.k],v=S.view||'check';
+  if(v==='diff')$('#prev').innerHTML=r0.text===r0.orig?'<span class="mute">원문과 같습니다. 고치면 지운 말은 <del>빨간 줄</del>, 넣은 말은 <ins>초록</ins>으로 보입니다.</span>':diffHTML(r0.orig,r0.text);
+  else if(v==='log'){const h=r0.hist||[];let prevT=r0.orig||'';$('#prev').innerHTML=h.length?h.map(e=>{const d=diffHTML(prevT,e.text);prevT=e.text;return `<div class="logi"><div class="lh">${fmtT(e.at)} · ${esc(e.how)} · ${byteOf(e.text||'').toLocaleString()}B</div>${d}</div>`}).reverse().join('')+`<div class="logi"><div class="lh">원문 · ${byteOf(r0.orig||'').toLocaleString()}B</div>${esc(r0.orig||'(비어 있음)')}</div>`:'<span class="mute">아직 고친 이력이 없습니다. 직접 고친 내용은 다른 칸으로 옮기거나 판을 닫을 때 한 번에 남습니다.</span>'}
+  else $('#prev').innerHTML=t?hl(t,iss):'<span class="mute">비어 있음</span>';
+  $$('.seg [data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  {const lb=$('.seg [data-view="log"]');if(lb)lb.textContent='수정 이력 '+(r0.hist||[]).length}
+  $('#issPane').innerHTML=issHTML(iss,t,0,true);
+  $('#altPane').innerHTML=altPanel(t);
   const use=evalUsage(),mine=EV_ALL.filter(x=>{x.re.lastIndex=0;const h=x.re.test(t);x.re.lastIndex=0;return h}).map(x=>x.w);
   const pick=ty=>altsFor(ty,mine,use,6).map(y=>`<button class="alt" data-ins="${esc(y.w)}">${esc(y.w)}<small>${use.get(y.w)}명</small></button>`).join('');
   $('#recPane').innerHTML=`<h4>평가어 추천</h4><p class="hint" style="margin:0">이 기록에 아직 없고 반에서 덜 쓴 말 순서. 누르면 커서 자리에 들어갑니다. 바로 앞의 구체적 근거에 붙여 쓰세요.</p><div class="alts"><span class="mute small">끝맺음</span>${pick('end')}</div><div class="alts"><span class="mute small">꾸밈말</span>${pick('mod')}</div>`;
@@ -638,8 +684,8 @@ function refreshVol(st,a,j){
   $('#vm'+j).innerHTML=`${esc(v.date)} · ${esc(v.place)} · ${esc(v.h)}시간 · <b style="color:${b>150?'var(--red)':'var(--green)'}">${b}/150Byte</b>`;
   $('#vi'+j).innerHTML=issHTML(iss,v.text,j);
 }
-function select(id,k){S.sel={id,k};renderAll();renderEditor()}
-function cells(){const c=[];S.students.forEach(s=>S.areas.forEach(a=>c.push([s.id,a.k])));return c}
+function select(id,k){commitManual();S.sel={id,k};S.view='check';renderAll();renderEditor()}
+function cells(){const c=[];S.students.forEach(s=>S.areas.forEach(a=>{if(!a.vol&&!s.recs[a.k])return;c.push([s.id,a.k])}));return c}
 function moveSel(d){if(!S.sel)return;const c=cells();let i=c.findIndex(x=>x[0]===S.sel.id&&x[1]===S.sel.k);i=(i+d+c.length)%c.length;select(c[i][0],c[i][1])}
 function nextIssue(){
   const c=cells();if(!c.length)return;let i=S.sel?c.findIndex(x=>x[0]===S.sel.id&&x[1]===S.sel.k):-1;
@@ -651,7 +697,7 @@ function nextIssue(){
 
 /* ---------- 고친 개인카드 받기 ---------- */
 let ORIG=LS.get('sgbc-orig',null);
-const TPL_URL='card-template.xlsx';
+const TPL_URL=/claude/.test(location.hostname)?'/_blob/84aca1f4d2682e2fd6b73f7f72ea21e9':'card-template.xlsx';
 function bufToB64(buf){const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 function b64ToBuf(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer}
 const XNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main',RNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
@@ -699,13 +745,242 @@ async function buildCard(){
   return {blob,name,done,skip,fromUser};
 }
 
+const SCHOOL_RE='정화\\s?여(자)?(고|고등학교)';
+
+/* ---------- 나이스 업로드 양식 ---------- */
+S.neis=LS.get('sgbc-neis',[]);
+async function readSheetXml(buf){
+  const zip=await JSZip.loadAsync(buf),P=new DOMParser();
+  const wbx=P.parseFromString(await zip.file('xl/workbook.xml').async('string'),'application/xml');
+  const rels=P.parseFromString(await zip.file('xl/_rels/workbook.xml.rels').async('string'),'application/xml');
+  const relMap={};for(const r of rels.getElementsByTagName('Relationship'))relMap[r.getAttribute('Id')]=r.getAttribute('Target');
+  const sh=wbx.getElementsByTagNameNS(XNS,'sheet')[0];if(!sh)return null;
+  let t=relMap[sh.getAttributeNS(RNS,'id')]||'';t=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');
+  let sst=[];const sf=zip.file('xl/sharedStrings.xml');
+  if(sf){const sd=P.parseFromString(await sf.async('string'),'application/xml');sst=[...sd.getElementsByTagNameNS(XNS,'si')].map(si=>[...si.getElementsByTagNameNS(XNS,'t')].map(x=>x.textContent).join(''))}
+  const doc=P.parseFromString(await zip.file(t).async('string'),'application/xml');
+  const cells={};let maxRow=0;
+  for(const c of doc.getElementsByTagNameNS(XNS,'c')){
+    const r=c.getAttribute('r'),ty=c.getAttribute('t');let v='';
+    if(ty==='inlineStr')v=[...c.getElementsByTagNameNS(XNS,'t')].map(x=>x.textContent).join('');
+    else{const ve=c.getElementsByTagNameNS(XNS,'v')[0];if(ve){v=ve.textContent;if(ty==='s')v=sst[+v]??''}}
+    cells[r]=String(v).replace(/\r\n?/g,'\n');const n=+r.match(/\d+/)[0];if(n>maxRow)maxRow=n;
+  }
+  return {cells,maxRow,sheetPath:t,sheetName:sh.getAttribute('name')};
+}
+function neisSpec(cells){
+  const hdr={};for(const k in cells){const m=k.match(/^([A-Z]+)1$/);if(m)hdr[m[1]]=String(cells[k]).replace(/\s+/g,' ').trim()}
+  const col=re=>Object.keys(hdr).find(c=>re.test(hdr[c]));
+  const pid=col(/학생개인번호/),name=col(/^성명$/);if(!pid||!name)return null;
+  let text=col(/세부능력 ?및 ?특기사항/);
+  if(text)return {kind:'se',pid,name,text,subj:col(/^과목$/),banbun:col(/반\/번호/)};
+  text=col(/행동특성 ?및 ?종합의견/)||col(/^특기사항$/);if(!text)return null;
+  return {kind:'cr',pid,name,text,ban:col(/^반$/),bun:col(/^번호$/),hope:col(/희망분야/),areaCol:col(/영역 ?구분/),head:hdr[text]};
+}
+async function readNeisFile(f,buf){
+  if(!window.JSZip)return null;
+  let x;try{x=await readSheetXml(buf)}catch(e){return null}
+  if(!x)return null;const sp=neisSpec(x.cells);if(!sp)return null;
+  const rows=[];
+  for(let r=2;r<=x.maxRow;r++){
+    const pid=(x.cells[sp.pid+r]||'').trim(),name=(x.cells[sp.name+r]||'').trim();if(!pid&&!name)continue;
+    let no='';
+    if(sp.banbun){const m=(x.cells[sp.banbun+r]||'').match(/(\d+)\D+(\d+)/);if(m)no=`${+m[1]}-${+m[2]}`}
+    else if(sp.ban&&sp.bun){const b=parseInt(x.cells[sp.ban+r]),n=parseInt(x.cells[sp.bun+r]);if(b&&n)no=`${b}-${n}`}
+    let label;
+    if(sp.kind==='se')label=((x.cells[sp.subj+r]||'과목').trim()||'과목')+' 세특';
+    else label=(sp.areaCol&&x.cells[sp.areaCol+r])||sp.head||f.name;
+    if(sp.kind==='cr'&&!/자율|자치|동아리|진로|행동|종합의견/.test(label))label=f.name;
+    rows.push({r,pid:pid||name,name,no,label,text:(x.cells[sp.text+r]||'').trim(),hope:sp.hope?(x.cells[sp.hope+r]||'').trim():''});
+  }
+  if(!rows.length)return null;
+  const area=areaOf(rows[0].label);
+  return {id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:f.name,b64:bufToB64(buf),sheetPath:x.sheetPath,textCol:sp.text,areaK:area.k,areaName:area.name,areaMax:area.max,rows};
+}
+function importNeis(files){
+  const merge=S.src==='neis';
+  const students=merge?S.students:[],areas=merge?S.areas.slice():[];let neis=merge?S.neis.slice():[];
+  for(const nf of files){
+    // 같은 영역(과목) 파일을 다시 올리면 바꿔 끼움
+    const old=neis.find(x=>x.areaK===nf.areaK);
+    if(old){neis=neis.filter(x=>x!==old);for(const st of students)if(st.recs[nf.areaK]&&st.recs[nf.areaK].src&&st.recs[nf.areaK].src.f===old.id)delete st.recs[nf.areaK]}
+    neis.push({id:nf.id,name:nf.name,b64:nf.b64,sheetPath:nf.sheetPath,textCol:nf.textCol,areaK:nf.areaK,areaName:nf.areaName});
+    if(!areas.some(a=>a.k===nf.areaK))areas.push({k:nf.areaK,name:nf.areaName,max:nf.areaMax});
+    for(const r of nf.rows){
+      let st=students.find(s=>s.pid===r.pid);
+      if(!st){st={id:'n'+r.pid,pid:r.pid,no:r.no||'-',name:r.name,hope:'',recs:{},vol:[]};students.push(st)}
+      if(!st.no||st.no==='-')st.no=r.no||'-';
+      if(nf.areaK==='career'&&r.hope)st.hope=r.hope;
+      st.recs[nf.areaK]={text:r.text,orig:r.text,hist:[],src:{f:nf.id,r:r.r}};
+    }
+  }
+  const ord=k=>{const i=AREA_DEF.findIndex(a=>a.k===k);return i<0?50:i};
+  areas.sort((x,y)=>ord(x.k)-ord(y.k));
+  const key=s=>{const m=String(s.no).match(/(\d+)-(\d+)/);return m?(+m[1])*1000+(+m[2]):1e6};
+  students.sort((x,y)=>key(x)-key(y));
+  S.neis=neis;LS.set('sgbc-neis',neis);
+  if(merge){Object.assign(S,{students,areas});save();renderAll();$('#results').scrollIntoView({behavior:'smooth'});toast(`나이스 양식 ${files.length}개를 더했습니다. 학생 ${students.length}명.`)}
+  else{setData(students,areas,'neis');S.neis=neis;LS.set('sgbc-neis',neis);renderAll()}
+}
+const xmlEsc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\r?\n/g,'&#xd;&#xa;');
+function replaceCellRaw(xml,addr,text){
+  const re=new RegExp('<c r="'+addr+'"((?:\\s+(?!t=)[a-zA-Z:]+="[^"]*")*)(?:\\s+t="[^"]*")?((?:\\s+[a-zA-Z:]+="[^"]*")*)\\s*(?:/>|>([\\s\\S]*?)</c>)');
+  const m=re.exec(xml);if(!m)return null;
+  const attrs=(m[1]||'')+(m[2]||'');
+  const cell=text?`<c r="${addr}"${attrs} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(text)}</t></is></c>`:`<c r="${addr}"${attrs}></c>`;
+  return xml.slice(0,m.index)+cell+xml.slice(m.index+m[0].length);
+}
+async function buildNeis(f){
+  const a=S.areas.find(x=>x.k===f.areaK);let n=0,over=0;const changes=[];
+  for(const st of S.students){const r=st.recs[f.areaK];if(!r||!r.src||r.src.f!==f.id)continue;
+    if(a&&byteOf(r.text)>a.max)over++;
+    if(r.text!==r.orig){changes.push([f.textCol+r.src.r,r.text]);n++}}
+  const name=f.name.replace(/\.xlsx$/i,'')+'_수정본.xlsx';
+  if(!changes.length)return {blob:new Blob([b64ToBuf(f.b64)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),n,over,name};
+  const zip=await JSZip.loadAsync(b64ToBuf(f.b64),{createFolders:false});
+  let xml=await zip.file(f.sheetPath).async('string'),raw=true;
+  for(const [addr,t] of changes){const nx=replaceCellRaw(xml,addr,t);if(nx===null){raw=false;break}xml=nx}
+  if(!raw){const doc=new DOMParser().parseFromString(await zip.file(f.sheetPath).async('string'),'application/xml');for(const [addr,t] of changes)setCell(doc,addr,t);xml=ser(doc)}
+  zip.file(f.sheetPath,xml,{createFolders:false});
+  const blob=await zip.generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  return {blob,n,over,name};
+}
+function neisStats(f){const a=S.areas.find(x=>x.k===f.areaK);let n=0,over=0,ban=0,tot=0;
+  for(const st of S.students){const r=st.recs[f.areaK];if(!r||!r.src||r.src.f!==f.id)continue;tot++;if(r.text!==r.orig)n++;if(a&&byteOf(r.text)>a.max)over++;if(a&&issuesFor(st,a,r.text,0).some(i=>i.lv==='ban'))ban++}
+  return {n,over,ban,tot}}
+function renderNeis(){
+  const box=$('#neisPanel');if(!box)return;
+  if(S.src!=='neis'||!S.neis.length){box.hidden=true;box.innerHTML='';return}
+  box.hidden=false;
+  box.innerHTML=`<div class="nh"><div><h3>나이스 업로드 파일</h3><p class="mute small" style="margin:2px 0 0">올린 양식에서 기록 칸만 고친 문안으로 바꾸고, 나머지(학생개인번호·순서·머리글)는 그대로 둡니다. 받은 파일을 나이스에 그대로 올리면 됩니다.</p></div><button class="btn pri" id="neisAll">모두 받기(zip)</button></div>
+  <ul class="nl">${S.neis.map(f=>{const s=neisStats(f);return `<li><div class="nm2"><b>${esc(f.areaName)}</b><span class="mute small">${esc(f.name)}</span></div><div class="ns"><span>학생 ${s.tot}명</span><span class="${s.n?'chg':''}">고친 기록 ${s.n}건</span>${s.over?`<span class="bad">한도 초과 ${s.over}</span>`:''}${s.ban?`<span class="bad">금지 표현 남음 ${s.ban}</span>`:''}</div><button class="btn sm" data-neis="${esc(f.id)}">수정본 받기</button></li>`}).join('')}</ul>`;
+}
+async function neisDownload(ids){
+  if(!window.JSZip){toast('잠시 후 다시 눌러 주세요.');return}
+  commitManual();
+  try{
+    const fs=S.neis.filter(f=>ids.includes(f.id));const outs=[];for(const f of fs)outs.push(await buildNeis(f));
+    const over=outs.reduce((n,o)=>n+o.over,0),chg=outs.reduce((n,o)=>n+o.n,0);
+    if(outs.length===1)await saveFile(outs[0].name,outs[0].blob);
+    else{const z=new JSZip();outs.forEach(o=>z.file(o.name,o.blob));await saveFile('나이스_업로드_수정본.zip',await z.generateAsync({type:'blob'}))}
+    setTimeout(()=>toast(over?`고친 기록 ${chg}건을 넣었습니다. 한도를 넘는 기록 ${over}건은 나이스에서 거부될 수 있으니 줄여 주세요.`:`고친 기록 ${chg}건을 넣은 수정본입니다.`),2600);
+  }catch(e){toast('수정본을 만들지 못했습니다. 원래 파일을 다시 올려 주세요.')}
+}
+
+/* ---------- 전후 기록 ---------- */
+const fmtT=ts=>{const d=new Date(ts);return `${d.getMonth()+1}.${d.getDate()}. ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+function objOf(st,a,slot){return a.vol?st.vol[slot]:st.recs[a.k]}
+function lastText(o){return o.hist&&o.hist.length?o.hist[o.hist.length-1].text:o.orig}
+function pushHist(o,how){if(!o)return;if((o.text??'')===(lastText(o)??''))return;(o.hist=o.hist||[]).push({at:Date.now(),how,text:o.text});if(o.hist.length>40)o.hist.splice(0,o.hist.length-40)}
+function commitManual(){if(!S.sel)return;const st=S.students.find(s=>s.id===S.sel.id),a=S.areas.find(x=>x.k===S.sel.k);if(!st||!a)return;
+  if(a.vol)st.vol.forEach(v=>pushHist(v,'직접 수정'));else if(st.recs[a.k])pushHist(st.recs[a.k],'직접 수정');save()}
+const tok=s=>s.match(/\s+|[^\s]+/g)||[];
+function diffHTML(a,b){
+  a=a||'';b=b||'';const A=tok(a),B=tok(b),n=A.length,m=B.length;
+  if(n*m>400000)return `<del>${esc(a)}</del><ins>${esc(b)}</ins>`;
+  const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  let i=0,j=0,o='';const D=[],I=[];
+  const flush=()=>{if(D.length)o+=`<del>${esc(D.join(''))}</del>`;if(I.length)o+=`<ins>${esc(I.join(''))}</ins>`;D.length=0;I.length=0};
+  while(i<n&&j<m){if(A[i]===B[j]){flush();o+=esc(A[i]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])D.push(A[i++]);else I.push(B[j++])}
+  while(i<n)D.push(A[i++]);while(j<m)I.push(B[j++]);flush();return o;
+}
+function changedList(){
+  const out=[];
+  for(const st of S.students)for(const a of S.areas){
+    if(a.vol)st.vol.forEach((v,j)=>{if(v.text!==v.orig||(v.hist&&v.hist.length))out.push({st,a,slot:j,o:v,label:a.name+' '+(j+1)})});
+    else{const r=st.recs[a.k];if(r&&(r.text!==r.orig||(r.hist&&r.hist.length)))out.push({st,a,slot:0,o:r,label:a.name})}
+  }
+  return out;
+}
+function renderHist(){
+  const sec=$('#histSec');if(!sec)return;const L=changedList();
+  sec.hidden=!S.students.length;
+  $('#histCount').textContent=L.length?`고친 기록 ${L.length}건`:'아직 고친 기록이 없습니다';
+  $('#histList').innerHTML=L.length?L.map((x,idx)=>{const h=x.o.hist||[],t=h.length?h[h.length-1].at:null;const b0=byteOf(x.o.orig||''),b1=byteOf(x.o.text||'');
+    return `<details class="hrec"><summary><span><b>${esc(x.st.no)}번 ${esc(x.st.name)}</b> · ${esc(x.label)}</span><span class="hm">${b0.toLocaleString()}B → ${b1.toLocaleString()}B · ${h.length}번 고침${t?` · ${fmtT(t)}`:''}${x.o.text===x.o.orig?' · 원문과 같음':''}</span></summary>
+      <div class="hb"><p class="lbl">원문 → 수정본 (<del>지운 말</del> <ins>넣은 말</ins>)</p><div class="diff">${diffHTML(x.o.orig,x.o.text)}</div>
+      ${h.length?`<p class="lbl" style="margin-top:10px">수정 이력</p><ol class="hl">${h.map(e=>`<li><span class="ht">${fmtT(e.at)}</span> ${esc(e.how)} <span class="mute">(${byteOf(e.text||'').toLocaleString()}B)</span></li>`).join('')}</ol>`:''}
+      <div class="row" style="margin-top:10px"><button class="btn sm" data-hopen="${idx}">열어서 고치기</button>${x.o.text!==x.o.orig?`<button class="btn sm ghost" data-hrev="${idx}">원문으로 되돌리기</button>`:''}</div></div></details>`}).join(''):'<div class="empty" style="padding:24px">칸을 열어 고치면 여기에 원문과 수정본이 함께 남습니다.</div>';
+}
+function histRows(){
+  const a1=[['번호','성명','영역','원문','수정본','원문 Byte','수정본 Byte','고친 횟수','마지막 수정']],a2=[['번호','성명','영역','시각','고친 방법','그때 문안','Byte']];
+  for(const x of changedList()){const h=x.o.hist||[];
+    a1.push([x.st.no,x.st.name,x.label,x.o.orig||'',x.o.text||'',byteOf(x.o.orig||''),byteOf(x.o.text||''),h.length,h.length?fmtT(h[h.length-1].at):'']);
+    a2.push([x.st.no,x.st.name,x.label,'(원문)','',x.o.orig||'',byteOf(x.o.orig||'')]);
+    h.forEach(e=>a2.push([x.st.no,x.st.name,x.label,fmtT(e.at),e.how,e.text||'',byteOf(e.text||'')]));}
+  return [a1,a2];
+}
+
+/* ---------- 대체어 추천 ---------- */
+const HEND='(?:하였|하면서|하려|하기|하여|하고|하며|하는|하자|했|해|한|함|되었|되어|되고|되는|된|됨)';
+const HADA=[
+ ['참여',['주도','기여','동참','협력']],['노력',['매진','전념','몰두','정진']],['발표',['설명','전달','제시','공유']],
+ ['조사',['탐색','분석','수집','검토']],['정리',['요약','체계화','구조화','종합']],['생각',['판단','해석','고찰','숙고']],
+ ['이해',['파악','숙지','통찰','해석']],['활용',['적용','응용','접목','도입']],['제작',['구성','설계','완성','고안']],
+ ['작성',['집필','서술','구성','기술']],['토론',['논의','토의','논쟁']],['탐구',['탐색','고찰','연구','규명']],
+ ['비교',['대조','대비','견주어 분석']],['제안',['제시','고안','건의']],['해결',['극복','개선','타개']],
+ ['표현',['형상화','묘사','서술']],['수행',['완수','이행','실행']],['관찰',['분석','기록','탐색']],
+ ['협력',['협업','협동','공조']],['향상',['신장','발전','개선']],['학습',['익힘','습득','공부']],['설명',['해설','제시','풀이']]
+];
+const WORDS=[
+ // [보이는 이름, 찾는 식, 대체어, 묶음]
+ ['열심히','(?<![가-힣])열심히',['성실하게','꾸준히','끈기 있게','성심껏'],'자주 쓰는 말'],
+ ['적극적으로','(?<![가-힣])적극적으로',['주도적으로','능동적으로','자발적으로','의욕적으로'],'자주 쓰는 말'],
+ ['많이','(?<![가-힣])많이(?![가-힣])',['폭넓게','다각도로','풍부하게'],'자주 쓰는 말'],
+ ['많은','(?<![가-힣])많은',['폭넓은','풍부한','다수의'],'자주 쓰는 말'],
+ ['잘','(?<![가-힣])잘(?=\\s)',['능숙하게','정확하게','원활하게','효과적으로'],'자주 쓰는 말'],
+ ['다양한','(?<![가-힣])다양한',['폭넓은','다채로운','다각적인','여러'],'자주 쓰는 말'],
+ ['좋은','(?<![가-힣])좋은',['우수한','의미 있는','훌륭한','바람직한'],'자주 쓰는 말'],
+ ['매우','(?<![가-힣])매우',['각별히','두드러지게','한층'],'자주 쓰는 말'],
+ ['자세히','(?<![가-힣])자세히',['구체적으로','면밀하게','꼼꼼하게','상세히'],'자주 쓰는 말'],
+ ['스스로','(?<![가-힣])스스로',['자기주도적으로','주체적으로','자발적으로'],'자주 쓰는 말'],
+ ['꾸준히','(?<![가-힣])꾸준히',['지속적으로','한결같이','끈기 있게'],'자주 쓰는 말'],
+ ['열정적으로','(?<![가-힣])열정적으로',['의욕적으로','몰입하여','적극적으로'],'자주 쓰는 말'],
+ ['알게 됨','알게\\s?됨',['파악함','이해함','짚어 냄','밝혀 냄'],'자주 쓰는 말'],
+ ['보여줌','보여\\s?줌',['드러냄','보임','입증함','발휘함'],'자주 쓰는 말'],
+ ['관심을 가짐','관심을\\s?가짐',['관심을 넓힘','탐구 주제로 삼음','관심을 구체화함'],'자주 쓰는 말'],
+ ['관심을 가지고','관심을\\s?가지고',['관심을 바탕으로','흥미를 바탕으로','관심을 키워'],'자주 쓰는 말'],
+ ['배움','(?<![가-힣])배움(?=[.\\s]|$)',['익힘','습득함','체득함'],'자주 쓰는 말'],
+ ['필요성을 느낌','필요성을\\s?느낌',['중요성을 짚어 냄','필요성을 근거를 들어 제시함','개선 방안을 모색함'],'학생 관점 → 관찰 표현'],
+ ['필요성을 느끼고','필요성을\\s?느끼고',['중요성을 짚고','필요성을 근거로 들고'],'학생 관점 → 관찰 표현'],
+ ['다짐함','다짐함',['실천 계획을 세움','구체적인 목표를 세움'],'학생 관점 → 관찰 표현'],
+ ['깨달음','깨달음',['파악함','스스로 짚어 냄','이해를 넓힘'],'학생 관점 → 관찰 표현'],
+ ['깨닫고','깨닫고',['파악하고','짚어 내고'],'학생 관점 → 관찰 표현'],
+ ['기회를 가짐','기회를\\s?가짐',['직접 수행함','체험함','참여함'],'학생 관점 → 관찰 표현'],
+ ['계기로 삼아','계기로\\s?삼아',['바탕으로','출발점으로 삼아','토대로'],'학생 관점 → 관찰 표현'],
+ ['계기가 됨','계기가\\s?됨',['바탕이 됨','출발점이 됨'],'학생 관점 → 관찰 표현'],
+ ['느낌','(?<![가-힣])느낌(?=\\.)',['인식함','파악함'],'학생 관점 → 관찰 표현'],
+ ['결심함','결심함',['목표를 세움','진로 방향을 구체화함'],'학생 관점 → 관찰 표현'],
+ ['생각하게 됨','생각하게\\s?됨',['고찰함','성찰함','숙고함'],'학생 관점 → 관찰 표현'],
+ ['논문','(?<![가-힣소])논문',['선행 연구','연구 자료','학술 자료'],'금지어 대체'],
+ ['대학교 이름','[가-힣A-Za-z]{1,10}대학교',['학교 밖 교육기관(대학)'],'금지어 대체'],
+ ['기관 이름','[가-힣A-Za-z0-9]{2,}(?:재단|협회|연구소|센터|복지관|박물관|미술관|과학관|병원|도서관|수련관)',['학교 밖 교육기관(지역사회기관)','학교 밖 교육기관(기업)'],'금지어 대체'],
+ ['교수','(?<![가-힣])교수(?!\\s?학습|·학습|법|요목)',['초청 강연자','외부 전문가'],'금지어 대체'],
+ ['학교 이름',SCHOOL_RE,['교내','학교'],'금지어 대체']
+];
+const ALTS=HADA.map(([s,alts])=>({label:s+'하다',re:new RegExp(`(?<![가-힣])${s}(?=${HEND})`,'g'),alts,cat:'자주 쓰는 말',stem:true}))
+  .concat(WORDS.map(([label,src,alts,cat])=>({label,re:new RegExp(src,'g'),alts,cat})));
+const HEND_RE=new RegExp('^'+HEND);
+function altMatches(x,t){x.re.lastIndex=0;const ms=[...t.matchAll(x.re)];x.re.lastIndex=0;return ms}
+function altShow(x,m,alt,t){if(!x.stem)return alt;const e=HEND_RE.exec(t.slice(m.index+m[0].length));return alt+(e?e[0]:'')}
+function altAt(t,s,e){for(let xi=0;xi<ALTS.length;xi++){const x=ALTS[xi];for(const m of altMatches(x,t)){const ms=m.index,me=ms+m[0].length;if(ms<e&&me>s)return {xi,x,m}}}return null}
+function altChips(xi,m,t,pos){const x=ALTS[xi];return x.alts.map((al,ai)=>`<button class="alt" data-alt="${xi}|${ai}|${pos}">${esc(altShow(x,m,al,t))}</button>`).join('')}
+function altPanel(t){
+  const groups={};
+  ALTS.forEach((x,xi)=>{if(x.cat==='금지어 대체')return;const ms=altMatches(x,t);if(!ms.length)return;(groups[x.cat]=groups[x.cat]||[]).push({x,xi,ms})});
+  const order=['학생 관점 → 관찰 표현','자주 쓰는 말'];
+  const body=order.filter(g=>groups[g]).map(g=>`<p class="lbl" style="margin:10px 0 4px">${esc(g)}</p>${groups[g].map(({x,xi,ms})=>`<div class="arow"><span class="aw">${esc(x.stem?t.slice(ms[0].index,ms[0].index+ms[0][0].length)+(HEND_RE.exec(t.slice(ms[0].index+ms[0][0].length))||[''])[0]:ms[0][0])}${ms.length>1?` <small>×${ms.length}</small>`:''}</span><span class="alts" style="margin:0">${altChips(xi,ms[0],t,-1)}</span></div>`).join('')}`).join('');
+  return `<h4>대체어 추천</h4><p class="hint" style="margin:0">이 기록에서 바꿔 쓸 만한 표현입니다. 누르면 그 자리가 바뀝니다(커서가 있는 곳을 먼저, 없으면 처음 나온 곳). 같은 말이 여러 번이면 다시 누르세요.</p>${body||'<p class="mute small" style="margin:8px 0 0">바꿔 쓸 만한 상투어나 학생 관점 표현이 보이지 않습니다.</p>'}`;
+}
+
 /* ---------- 이벤트 ---------- */
 $$('.tab').forEach(b=>b.addEventListener('click',()=>{$$('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));$$('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p))}));
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
-drop.addEventListener('drop',ev=>handleFile(ev.dataTransfer.files[0]));
-$('#file').addEventListener('change',ev=>{handleFile(ev.target.files[0]);ev.target.value=''});
+drop.addEventListener('drop',ev=>handleFiles(ev.dataTransfer.files));
+$('#file').addEventListener('change',ev=>{handleFiles(ev.target.files);ev.target.value=''});
 $('#pasteGo').addEventListener('click',()=>{
   const rows=$('#pasteBox').value.split(/\n/).filter(l=>l.trim()).map(l=>l.split('\t'));
   if(!rows.length){toast('붙여 넣은 내용이 없습니다.');return}
@@ -722,17 +997,17 @@ $('#sim').addEventListener('input',e=>{S.sim=+e.target.value;renderAll()});
 $('#fill').addEventListener('change',e=>{S.fill=e.target.checked;renderAll();if(S.sel)renderEditor()});
 $('#myBan').value=myBan.join(', ');
 $('#myBanGo').addEventListener('click',()=>{myBan=$('#myBan').value.split(',').map(s=>s.trim()).filter(Boolean);LS.set('sgbc-ban',myBan);renderAll();if(S.sel)renderEditor();toast(myBan.length?`금지어 ${myBan.length}개를 적용했습니다.`:'추가 금지어를 비웠습니다.')});
-$('#clearAll').addEventListener('click',()=>{LS.del('sgbc-work');LS.del('sgbc-orig');ORIG=null;Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();toast('예시를 지웠습니다. 파일을 올려 주세요.')});
+$('#clearAll').addEventListener('click',()=>{LS.del('sgbc-work');LS.del('sgbc-orig');LS.del('sgbc-neis');S.neis=[];ORIG=null;Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();toast('예시를 지웠습니다. 파일을 올려 주세요.')});
 let armT;
 $('#wipeBtn').addEventListener('click',e=>{const b=e.currentTarget;
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='한 번 더 누르면 모두 지워집니다';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='이 브라우저에서 기록 지우기'},4000);return}
   clearTimeout(armT);b.classList.remove('armed');b.textContent='이 브라우저에서 기록 지우기';
-  LS.del('sgbc-work');LS.del('sgbc-orig');ORIG=null;$('#pasteBox').value='';$('#oneBox').value='';
+  LS.del('sgbc-work');LS.del('sgbc-orig');LS.del('sgbc-neis');S.neis=[];ORIG=null;$('#pasteBox').value='';$('#oneBox').value='';
   Object.assign(S,{students:[],areas:CARD_AREAS,src:'',sel:null,ign:{},done:{}});closeEd();renderAll();
   toast('학생 기록과 올린 파일을 이 브라우저에서 모두 지웠습니다.')});
 $('#allowList').addEventListener('click',e=>{const b=e.target.closest('[data-unallow]');if(!b)return;ALLOW.splice(+b.dataset.unallow,1);LS.set('sgbc-allow',ALLOW);renderAll();if(S.sel)renderEditor();toast('다시 점검합니다.')});
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('.f');if(!b)return;S.filter=S.filter===b.dataset.f?'all':b.dataset.f;renderAll()});
-$('#mx').addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)select(c.dataset.id,c.dataset.k)});
+$('#mx').addEventListener('click',e=>{const c=e.target.closest('.cell');if(!c)return;if(c.dataset.absent){toast('이 학생은 이 영역 파일에 없습니다.');return}select(c.dataset.id,c.dataset.k)});
 $('#nextIssue').addEventListener('click',nextIssue);
 $('#prevCell').addEventListener('click',()=>moveSel(-1));$('#nextCell').addEventListener('click',()=>moveSel(1));
 $('#closeEd').addEventListener('click',closeEd);$('#scrim').addEventListener('click',closeEd);
@@ -750,18 +1025,26 @@ $('#edBody').addEventListener('click',e=>{
   const st=S.students.find(s=>s.id===S.sel.id),a=S.areas.find(x=>x.k===S.sel.k);
   const mk=e.target.closest('mark');if(mk){goTo(0,+mk.dataset.s,+mk.dataset.e);return}
   const go=e.target.closest('[data-go]');if(go){const [sl,s,en]=go.dataset.go.split(':').map(Number);goTo(sl,s,en);return}
+  const vw=e.target.closest('[data-view]');if(vw){S.view=vw.dataset.view;refreshText(st,a);return}
+  const ab=e.target.closest('[data-alt]');
+  if(ab&&!a.vol){commitManual();const [xi,ai,pos]=ab.dataset.alt.split('|').map(Number);const x=ALTS[xi],r=st.recs[a.k],t=r.text;const ms=altMatches(x,t);if(!ms.length){toast('바꿀 표현이 이제 없습니다.');return}
+    let m=pos>=0?ms.find(z=>z.index===pos):null;if(!m&&caret)m=ms.find(z=>z.index<=caret[0]&&caret[0]<=z.index+z[0].length);m=m||ms[0];
+    const fromD=altShow(x,m,m[0],t),toD=altShow(x,m,x.alts[ai],t);
+    const nt=t.slice(0,m.index)+x.alts[ai]+t.slice(m.index+m[0].length);r.text=nt;pushHist(r,`대체어: ${fromD} → ${toD}`);
+    const ta=$('#edit');if(ta){ta.value=nt;const p=m.index+x.alts[ai].length;caret=[p,p]}
+    save();refreshText(st,a);renderAll();toast(`'${fromD}'을(를) '${toD}'(으)로 바꿨습니다.`);return}
   const fx=e.target.closest('[data-fix]');
-  if(fx){const [sl,k]=fx.dataset.fix.split(':').map(Number);const iss=cur.iss[sl],t=cur.text[sl],i=iss[k];let nt=t;
+  if(fx){commitManual();const [sl,k]=fx.dataset.fix.split(':').map(Number);const iss=cur.iss[sl],t=cur.text[sl],i=iss[k];let nt=t;
     for(const x of iss.filter(x=>x.msg===i.msg&&x.fix!==undefined&&x.s>=0).sort((p,q)=>q.s-p.s))nt=nt.slice(0,x.s)+x.fix+nt.slice(x.e);
-    if(a.vol)st.vol[sl].text=nt;else st.recs[a.k].text=nt;save();renderAll();renderEditor();toast('바꿨습니다.');return}
+    if(a.vol)st.vol[sl].text=nt;else st.recs[a.k].text=nt;pushHist(objOf(st,a,sl),'자동 바꾸기: '+i.msg);save();renderAll();renderEditor();toast('바꿨습니다.');return}
   const ig=e.target.closest('[data-ign]');
   if(ig){const [sl,k]=ig.dataset.ign.split(':').map(Number);const i=cur.iss[sl][k],key=st.id+'|'+a.k+'|'+sl;(S.ign[key]=S.ign[key]||[]).push(ikey(i,cur.text[sl]));save();renderAll();renderEditor();toast('이 항목을 숨겼습니다.');return}
   const al=e.target.closest('[data-allow]');
   if(al){const [sl,k]=al.dataset.allow.split(':').map(Number);const key=ikey(cur.iss[sl][k],cur.text[sl]);if(!ALLOW.includes(key))ALLOW.push(key);LS.set('sgbc-allow',ALLOW);renderAll();renderEditor();toast(`'${key.split('|')[1]}'는 반 전체에서 괜찮은 것으로 봅니다.`);return}
   if(e.target.id==='unign'){Object.keys(S.ign).filter(k=>k.startsWith(st.id+'|'+a.k+'|')).forEach(k=>delete S.ign[k]);save();renderAll();renderEditor();return}
   const ins=e.target.closest('[data-ins]');
-  if(ins){const ta=$('#edit');const p=caret?caret[0]:ta.value.length,q=caret?caret[1]:p;ta.value=ta.value.slice(0,p)+ins.dataset.ins+ta.value.slice(q);ta.focus();ta.setSelectionRange(p+ins.dataset.ins.length,p+ins.dataset.ins.length);caret=[p+ins.dataset.ins.length,p+ins.dataset.ins.length];ta.dispatchEvent(new Event('input',{bubbles:true}));return}
-  if(e.target.id==='revert'){if(a.vol)st.vol.forEach(v=>v.text=v.orig);else st.recs[a.k].text=st.recs[a.k].orig;save();renderAll();renderEditor();toast('처음 문안으로 되돌렸습니다.');return}
+  if(ins){commitManual();const ta=$('#edit');const p=caret?caret[0]:ta.value.length,q=caret?caret[1]:p;ta.value=ta.value.slice(0,p)+ins.dataset.ins+ta.value.slice(q);ta.focus();ta.setSelectionRange(p+ins.dataset.ins.length,p+ins.dataset.ins.length);caret=[p+ins.dataset.ins.length,p+ins.dataset.ins.length];ta.dispatchEvent(new Event('input',{bubbles:true}));pushHist(st.recs[a.k],'평가어 넣기: '+ins.dataset.ins);save();return}
+  if(e.target.id==='revert'){commitManual();if(a.vol)st.vol.forEach(v=>{if(v.text!==v.orig){v.text=v.orig;pushHist(v,'원문으로 되돌리기')}});else{const r=st.recs[a.k];if(r.text!==r.orig){r.text=r.orig;pushHist(r,'원문으로 되돌리기')}}save();renderAll();renderEditor();toast('처음 문안으로 되돌렸습니다.');return}
   if(e.target.id==='copyOne')copy(a.vol?st.vol.map(v=>v.text).join('\n'):st.recs[a.k].text,'문안을 복사했습니다. 나이스에 붙여 넣으세요.');
 });
 $('#evalList').addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copy(b.dataset.copy,`'${b.dataset.copy}'를 복사했습니다.`)});
@@ -769,7 +1052,7 @@ async function copy(text,msg){try{await navigator.clipboard.writeText(text);toas
 function tableRows(){
   const rows=[['번호','성명','영역','최종 문안','Byte','한도','금지','확인','지적 사항','검토']];
   for(const st of S.students)for(const a of S.areas){
-    const items=a.vol?st.vol.map(v=>v.text):[(st.recs[a.k]||{}).text||''];
+    if(!a.vol&&!st.recs[a.k])continue;const items=a.vol?st.vol.map(v=>v.text):[st.recs[a.k].text||''];
     (items.length?items:['']).forEach((t,j)=>{const iss=issuesFor(st,a,t,j).filter(i=>i.lv!=='info'||i.g==='분량');
       rows.push([st.no,st.name,a.name,t,byteOf(t),a.max,iss.filter(i=>i.lv==='ban').length,iss.filter(i=>i.lv==='warn').length,iss.map(i=>i.msg+(i.s>=0?`(${t.slice(i.s,i.e)})`:'')).join(' / '),S.done[st.id+'|'+a.k]?'완료':''])});
   }
@@ -821,6 +1104,19 @@ $('#instBtn').addEventListener('click',async()=>{
   toast('주소창 오른쪽의 설치 아이콘이나 브라우저 메뉴의 "앱 설치"를 눌러 주세요.');
 });
 
+/* ---------- 나이스·변경 기록 이벤트 ---------- */
+$('#neisPanel').addEventListener('click',e=>{const b=e.target.closest('[data-neis]');if(b){neisDownload([b.dataset.neis]);return}if(e.target.closest('#neisAll'))neisDownload(S.neis.map(f=>f.id))});
+$('#histList').addEventListener('click',e=>{const L=changedList();
+  const o=e.target.closest('[data-hopen]');if(o){const x=L[+o.dataset.hopen];if(x)select(x.st.id,x.a.k);return}
+  const r=e.target.closest('[data-hrev]');if(r){const x=L[+r.dataset.hrev];if(x&&x.o.text!==x.o.orig){x.o.text=x.o.orig;pushHist(x.o,'원문으로 되돌리기');save();renderAll();if(S.sel)renderEditor();toast('원문으로 되돌렸습니다. 이력은 남아 있습니다.')}}});
+$('#histDl').addEventListener('click',()=>{if(!window.XLSX)return;commitManual();const [a1,a2]=histRows();if(a1.length<2){toast('아직 고친 기록이 없습니다.');return}
+  const wb=XLSX.utils.book_new(),w1=XLSX.utils.aoa_to_sheet(a1),w2=XLSX.utils.aoa_to_sheet(a2);
+  w1['!cols']=[{wch:6},{wch:8},{wch:14},{wch:70},{wch:70},{wch:9},{wch:9},{wch:8},{wch:12}];w2['!cols']=[{wch:6},{wch:8},{wch:14},{wch:12},{wch:30},{wch:80},{wch:7}];
+  XLSX.utils.book_append_sheet(wb,w1,'변경 전후');XLSX.utils.book_append_sheet(wb,w2,'수정 이력');saveFile('생기부_변경기록.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}))});
+addEventListener('beforeunload',()=>{try{commitManual()}catch(e){}});
+function renderLimits(){const box=$('#limitBox');if(!box)return;const se=S.areas.filter(a=>a.k.startsWith('se:'));
+  box.innerHTML=se.length?`<label style="margin-top:14px">과목 세특 한도(Byte)</label>${se.map(a=>`<div class="lim"><span>${esc(a.name)}</span><input type="number" min="100" max="1500" step="1" value="${a.max}" data-lim="${esc(a.k)}" aria-label="${esc(a.name)} 한도"></div>`).join('')}<div class="hint">공통국어1·2처럼 두 학기를 합산하는 과목은 1500에서 1학기 사용 Byte와 1을 뺀 값을 넣으세요.</div>`:''}
+$('#limitBox').addEventListener('change',e=>{const i=e.target.closest('[data-lim]');if(!i)return;const a=S.areas.find(x=>x.k===i.dataset.lim);const v=Math.max(100,Math.min(1500,parseInt(i.value)||1500));if(a){a.max=v;save();renderAll();if(S.sel)renderEditor();toast(`${a.name} 한도를 ${v}Byte로 바꿨습니다.`)}});
 /* 규칙 목록 */
 const groups=[...new Set(R.map(r=>r.g))].concat(['봉사 실적','교사 평가','분량']);
 const gColor={'학교 금지어':'var(--red)','기재 불가':'var(--red)','봉사 실적':'var(--red)','분량':'var(--red)','확인 필요':'var(--amber)','학생 관점 표현':'var(--amber)','표기·형식':'var(--amber)','교사 평가':'var(--blue)'};
